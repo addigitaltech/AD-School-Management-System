@@ -26,6 +26,11 @@ final class MediaUrl
             return $path;
         }
 
-        return self::base().'/'.implode('/', array_map('rawurlencode', explode('/', $path)));
+        $url = self::base().'/'.implode('/', array_map('rawurlencode', explode('/', $path)));
+        if ($path === 'migrated-images/logo.jpg') {
+            return $url.'?v=neutral-mark';
+        }
+
+        return $url;
     }
 }

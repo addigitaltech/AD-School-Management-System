@@ -22,7 +22,7 @@ class PublicContentSeeder extends Seeder
     public function run(): void
     {
         $imageMeta = [
-            'logo.jpg' => ['Official Demo School crest', 'Demo School crest'],
+            'logo.jpg' => ['Neutral Demo School book-and-star mark', 'Illustrative generic school brand mark'],
             'school-gate.jpg' => ['Teacher guiding students in a classroom (illustrative stock photo)', 'Illustrative stock photo: teacher guiding a classroom'],
             'campus-building-2.jpg' => ['Students collaborating at classroom desks (illustrative stock photo)', 'Illustrative stock photo: classroom collaboration'],
             'students-group.jpg' => ['Students learning with a microscope (illustrative stock photo)', 'Illustrative stock photo: science learning'],
