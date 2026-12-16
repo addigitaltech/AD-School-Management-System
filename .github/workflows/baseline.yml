@@ -1,0 +1,324 @@
+# Baseline test run for the AD School Management System (Phase 0, Stage 1).
+#
+# Purpose: record the REAL pass/fail state of the existing test suite BEFORE any
+# change is made. This workflow changes nothing in the repository.
+#
+# Safety:
+#   - Reads the repo only (permissions: contents: read). No secrets are used.
+#   - SQLite job: in-memory database.
+#   - PostgreSQL job: a temporary service container that exists only for the run
+#     and is destroyed afterwards. It is never connected to Neon or any real database.
+#   - No deployment, no migrations against real data, no application files edited.
+
+name: Baseline tests (phase 0)
+
+on:
+  push:
+    branches: [dev/phase-0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+# Same non-secret test key the repository's own phpunit.xml already uses.
+env:
+  APP_ENV: testing
+  APP_KEY: base64:K1/7jk88xyfkY47JDAo+GE74WchQ8S9LpWlkslx9m8o=
+  APP_DEBUG: "false"
+  DB_CONNECTION: sqlite
+  DB_DATABASE: ":memory:"
+  DB_URL: ""
+  SESSION_DRIVER: array
+  CACHE_STORE: array
+  QUEUE_CONNECTION: sync
+  MAIL_MAILER: array
+  COMPOSER_NO_INTERACTION: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1) SQLite (in-memory) - the configuration phpunit.xml already uses
+  # ---------------------------------------------------------------------------
+  sqlite:
+    name: Tests on SQLite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Safety guard (no production database)
+        run: |
+          if printenv | grep -qi 'neon\.tech'; then
+            echo "::error::A Neon hostname is present in the environment. Aborting."
+            exit 1
+          fi
+          echo "No Neon or production database settings present."
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: ctype, curl, dom, fileinfo, filter, gd, intl, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml, zip, bcmath, exif
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Prepare Laravel writable folders
+        run: mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build front-end assets (some tests render Vite views)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run test suite (SQLite)
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p build-logs
+          vendor/bin/phpunit --configuration=phpunit.xml \
+            --display-warnings --display-skipped --display-deprecations \
+            --log-junit build-logs/junit-sqlite.xml 2>&1 | tee build-logs/phpunit-sqlite.log
+
+      - name: Publish summary
+        if: always()
+        run: |
+          python3 - "SQLite" build-logs/junit-sqlite.xml <<'PY'
+          import os, sys
+          import xml.etree.ElementTree as ET
+          label, path = sys.argv[1], sys.argv[2]
+          out = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          def w(s=""): out.write(s + "\n")
+          w(f"## Baseline result: {label}")
+          if not os.path.exists(path):
+              w("**No JUnit file was produced** - the run did not start or crashed. See the phpunit log artifact.")
+              sys.exit(0)
+          cases = list(ET.parse(path).getroot().iter("testcase"))
+          fails, errs, skips = [], [], 0
+          for c in cases:
+              name = f"{c.get('classname') or c.get('class')}::{c.get('name')}"
+              if c.find("failure") is not None: fails.append(name)
+              elif c.find("error") is not None: errs.append(name)
+              elif c.find("skipped") is not None: skips += 1
+          passed = len(cases) - len(fails) - len(errs) - skips
+          w(f"- Tests run: **{len(cases)}**")
+          w(f"- Passed: **{passed}**")
+          w(f"- Failed: **{len(fails)}**")
+          w(f"- Errors: **{len(errs)}**")
+          w(f"- Skipped: **{skips}**")
+          for title, items in (("Failed tests", fails), ("Tests with errors", errs)):
+              if items:
+                  w(f"\n### {title} (first 60)")
+                  for n in items[:60]: w(f"- `{n}`")
+          w("\nFull output: download the `phpunit-sqlite` artifact on this run.")
+          PY
+
+      - name: Upload logs and JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-sqlite
+          path: |
+            build-logs/
+            storage/logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail this job if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "::error::The SQLite test run reported failures. See the summary and artifacts."
+          exit 1
+
+  # ---------------------------------------------------------------------------
+  # 2) PostgreSQL - temporary service container, created and destroyed by this run
+  # ---------------------------------------------------------------------------
+  postgres:
+    name: Tests on PostgreSQL 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password_throwaway
+          POSTGRES_DB: ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ci_user -d ci_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Safety guard (no production database)
+        run: |
+          if printenv | grep -qi 'neon\.tech'; then
+            echo "::error::A Neon hostname is present in the environment. Aborting."
+            exit 1
+          fi
+          echo "No Neon or production database settings present. Database host will be 127.0.0.1 (service container)."
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: ctype, curl, dom, fileinfo, filter, gd, intl, mbstring, openssl, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, tokenizer, xml, zip, bcmath, exif
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Prepare Laravel writable folders
+        run: mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build front-end assets (some tests render Vite views)
+        run: |
+          npm ci
+          npm run build
+
+      # The repository's phpunit.xml forces SQLite. Instead of editing it, build a
+      # throwaway copy inside this runner that points at the service container.
+      - name: Generate temporary PostgreSQL PHPUnit config (runner only)
+        run: |
+          python3 - <<'PY'
+          s = open("phpunit.xml").read()
+          old_conn = '<env name="DB_CONNECTION" value="sqlite" force="true"/>'
+          old_db = '<env name="DB_DATABASE" value=":memory:" force="true"/>'
+          assert old_conn in s and old_db in s, "phpunit.xml layout changed; update this step"
+          s = s.replace(old_conn, '<env name="DB_CONNECTION" value="pgsql" force="true"/>')
+          s = s.replace(old_db, "\n".join([
+              '<env name="DB_DATABASE" value="ci_test" force="true"/>',
+              '        <env name="DB_HOST" value="127.0.0.1" force="true"/>',
+              '        <env name="DB_PORT" value="5432" force="true"/>',
+              '        <env name="DB_USERNAME" value="ci_user" force="true"/>',
+              '        <env name="DB_PASSWORD" value="ci_password_throwaway" force="true"/>',
+              '        <env name="DB_SSLMODE" value="disable" force="true"/>',
+          ]))
+          open("phpunit.pgsql.xml", "w").write(s)
+          print("Wrote phpunit.pgsql.xml (not committed; exists only in this runner).")
+          PY
+
+      - name: Run test suite (PostgreSQL)
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p build-logs
+          vendor/bin/phpunit --configuration=phpunit.pgsql.xml \
+            --display-warnings --display-skipped --display-deprecations \
+            --log-junit build-logs/junit-pgsql.xml 2>&1 | tee build-logs/phpunit-pgsql.log
+
+      - name: Publish summary
+        if: always()
+        run: |
+          python3 - "PostgreSQL 16" build-logs/junit-pgsql.xml <<'PY'
+          import os, sys
+          import xml.etree.ElementTree as ET
+          label, path = sys.argv[1], sys.argv[2]
+          out = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          def w(s=""): out.write(s + "\n")
+          w(f"## Baseline result: {label}")
+          if not os.path.exists(path):
+              w("**No JUnit file was produced** - the run did not start or crashed. See the phpunit log artifact.")
+              sys.exit(0)
+          cases = list(ET.parse(path).getroot().iter("testcase"))
+          fails, errs, skips = [], [], 0
+          for c in cases:
+              name = f"{c.get('classname') or c.get('class')}::{c.get('name')}"
+              if c.find("failure") is not None: fails.append(name)
+              elif c.find("error") is not None: errs.append(name)
+              elif c.find("skipped") is not None: skips += 1
+          passed = len(cases) - len(fails) - len(errs) - skips
+          w(f"- Tests run: **{len(cases)}**")
+          w(f"- Passed: **{passed}**")
+          w(f"- Failed: **{len(fails)}**")
+          w(f"- Errors: **{len(errs)}**")
+          w(f"- Skipped: **{skips}**")
+          for title, items in (("Failed tests", fails), ("Tests with errors", errs)):
+              if items:
+                  w(f"\n### {title} (first 60)")
+                  for n in items[:60]: w(f"- `{n}`")
+          w("\nFull output: download the `phpunit-pgsql` artifact on this run.")
+          PY
+
+      - name: Upload logs and JUnit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-pgsql
+          path: |
+            build-logs/
+            storage/logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail this job if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "::error::The PostgreSQL test run reported failures. See the summary and artifacts."
+          exit 1
+
+  # ---------------------------------------------------------------------------
+  # 3) Verdict - states plainly whether the baseline is clean. Never assumes.
+  # ---------------------------------------------------------------------------
+  verdict:
+    name: Baseline verdict
+    needs: [sqlite, postgres]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report verdict
+        run: |
+          {
+            echo "## Baseline verdict"
+            echo "- SQLite job: \`${{ needs.sqlite.result }}\`"
+            echo "- PostgreSQL job: \`${{ needs.postgres.result }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.sqlite.result }}" = "success" ] && [ "${{ needs.postgres.result }}" = "success" ]; then
+            echo "Both jobs completed with all tests passing: baseline is CLEAN." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Baseline is NOT clean. Record the failures above as unresolved issues before any implementation." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
