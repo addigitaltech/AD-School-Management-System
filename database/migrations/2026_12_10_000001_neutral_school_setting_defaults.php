@@ -23,10 +23,11 @@ return new class extends Migration
 
     public function down(): void
     {
+        // The preceding migrations now also use neutral defaults, so rollback remains neutral.
         Schema::table('school_settings', function (Blueprint $table): void {
-            $table->string('school_name')->default('Abu Science College')->change(); // brand-guard:allow rollback of legacy default
-            $table->string('short_name')->default('Abu Science College')->change(); // brand-guard:allow rollback of legacy default
-            $table->string('student_id_prefix', 12)->default('EAC')->change(); // brand-guard:allow rollback of legacy default
+            $table->string('school_name')->default('My School')->change();
+            $table->string('short_name')->default('My School')->change();
+            $table->string('student_id_prefix', 12)->default('SCH')->change();
         });
     }
 };

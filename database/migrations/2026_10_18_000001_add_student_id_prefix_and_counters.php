@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // The school's Student ID prefix (e.g. EAC in EAC/2627/0001) is a setting, so the site can be reused by any school.
+        // The school's Student ID prefix (e.g. SCH in SCH/2627/0001) is a setting, so the site can be reused by any school.
         Schema::table('school_settings', function (Blueprint $table): void {
-            $table->string('student_id_prefix', 12)->default('EAC');
+            $table->string('student_id_prefix', 12)->default('SCH');
         });
 
         // One running counter per prefix and session, locked while a new Student ID is handed out so two students

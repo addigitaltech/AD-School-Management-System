@@ -26,8 +26,8 @@ return new class extends Migration
 
         Schema::create('school_settings', function (Blueprint $table): void {
             $table->id();
-            $table->string('school_name')->default('Abu Science College');
-            $table->string('short_name')->default('Abu Science College');
+            $table->string('school_name')->default('My School');
+            $table->string('short_name')->default('My School');
             $table->string('motto')->nullable();
             $table->text('description')->nullable();
             $table->string('logo_path')->nullable();

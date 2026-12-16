@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Fails if another school's branding appears in code, config, views, tests or user-facing docs.
-# Allowed: legacy migrations (history), archival change logs, and lines tagged "brand-guard:allow".
+# Fails if retired school branding appears in code, config, views, tests, user-facing docs or migrations.
+# Allowed: archival change logs/plans and explicitly tagged legacy-compatibility lines.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-PATTERN='abu[ _-]?science|abusciencecollege|emmaculate|\bEAC\b|ugbe akoko'
+PATTERN='abu[ _-]?science|abusciencecollege|emmaculate|\bEACX?\b|ugbe[ _-]?akoko'
 hits=$(grep -rInEi "$PATTERN" . \
   --exclude-dir=.git --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=build \
-  --exclude-dir=migrations --exclude-dir=superpowers --exclude-dir=architecture --exclude-dir=storage \
+  --exclude-dir=superpowers --exclude-dir=architecture --exclude-dir=storage \
   --exclude=composer.lock --exclude=package-lock.json --exclude=branding-guard.sh \
   --exclude=CHANGES.md --exclude=SPEC.md --exclude=CHANGES_UPDATE_8.md \
   | grep -v 'brand-guard:allow' || true)

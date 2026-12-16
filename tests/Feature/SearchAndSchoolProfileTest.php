@@ -57,7 +57,7 @@ class SearchAndSchoolProfileTest extends TestCase
         Livewire::actingAs($admin)
             ->test(SchoolProfile::class)
             ->assertFormFieldExists('student_id_prefix')
-            ->fillForm(['student_id_prefix' => 'eacx'])
+            ->fillForm(['student_id_prefix' => 'schx'])
             ->call('save');
 
         $this->assertSame('SCHX', SchoolSettings::current()->fresh()->student_id_prefix);
