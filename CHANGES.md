@@ -1,4 +1,4 @@
-# Emmaculate Academy — Update 2: admin, staff, student, parent and results portals
+# School Management System — Update 2: admin, staff, student, parent and results portals
 
 Copy every file into the project root (same paths), commit, push to `main`. No file is deleted. Includes the earlier "fix 1.1" if it was not applied yet (AppServiceProvider and DesignRefreshSeeder here are the latest versions of those files).
 
@@ -45,4 +45,4 @@ Copy every file into the project root (same paths), commit, push to `main`. No f
 - `resources/js/ui.js` (new, CSP-safe): styled confirm dialog (keeps `data-confirm`), loading buttons, table labels, show/hide password, dismissible alerts, account menu.
 - Portal: shared `portal/_topbar`, new dashboard quick actions/KPIs, tables converted (staff results, archive, score sheets, fees, payments). Broadsheet Print button fixed (inline onclick was blocked by CSP).
 - Auth: `x-auth-card` component used by all sign-in, reset and change-password pages.
-- Admin (Filament): navy palette, collapsible sidebar, `public/css/abu-admin.css`, new widgets (results chart, students per class, needs-attention, recent activity).
+- Admin (Filament): navy palette, collapsible sidebar, `public/css/admin-theme.css`, new widgets (results chart, students per class, needs-attention, recent activity).

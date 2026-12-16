@@ -1,7 +1,7 @@
-# Specification: Emmaculate Full Website
+# Specification: School Management System
 
 ## Objective
-Build one fresh Laravel application for Emmaculate Academy that combines the inspected premium public website, a database-managed CMS, school/results administration, role-specific portals, media, payments and audit/security features. Preserve the website's established design and factual school content; preserve the results portal's useful behavior while replacing unsafe patterns with explicit Laravel authorization and server-side calculations. Deliver the working source project as `emmaculate-full-website.zip`; no GitHub repository creation or publication is required for this delivery.
+Build one fresh Laravel application for the school that combines the inspected public website, a database-managed CMS, school/results administration, role-specific portals, media, payments and audit/security features. Preserve the website's established design and factual school content; preserve the results portal's useful behavior while replacing unsafe patterns with explicit Laravel authorization and server-side calculations. Deliver the working source project as `school-management-system.zip`; no GitHub repository creation or publication is required for this delivery.
 
 ## Actors and outcomes
 - Public visitors can browse school pages, leadership, academics, admissions, published news/events, gallery, FAQs, announcements and contact information.

@@ -179,7 +179,7 @@ final class BackupArchiveService
     private function decryptCredentials(string $payload, string $passphrase): array
     {
         [$header, $encoded] = array_pad(explode("\n", $payload, 2), 2, '');
-        if (!in_array($header, ['SCHOOL-CREDENTIALS-V2', 'EMMACULATE-CREDENTIALS-V2'], true)) throw ValidationException::withMessages(['passphrase' => 'This credentials file is not a supported backup format.']); // brand-guard:allow legacy backup header, still accepted when restoring
+        if ($header !== 'SCHOOL-CREDENTIALS-V2') throw ValidationException::withMessages(['passphrase' => 'This credentials file is not a supported backup format.']);
         [$salt, $nonce, $ciphertext] = array_pad(explode('.', trim($encoded), 3), 3, '');
         $salt = base64_decode($salt, true); $nonce = base64_decode($nonce, true); $ciphertext = base64_decode($ciphertext, true);
         if ($salt === false || $nonce === false || $ciphertext === false) throw ValidationException::withMessages(['file' => 'The encrypted credentials file is invalid.']);

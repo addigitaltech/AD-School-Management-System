@@ -1,4 +1,4 @@
-# Emmaculate Academy — Source Inspection & Feature/Architecture Map
+# School Management System — Source Inspection & Feature/Architecture Map
 
 **Inspection date:** 2026-09-30
 **Purpose:** satisfy the pre-implementation inspection gate in the supplied project brief. This document maps both existing repositories into one proposed Laravel application. No source repository files were modified during inspection.
@@ -7,7 +7,7 @@
 
 | Repository | Commit inspected | Framework / runtime | Working tree |
 |---|---|---|---|
-| `addigitaltech/emmaculate-academy-website` | `9fa9c212e24b883b9f2912bca31259859040312b` — “Document CMS feature audit and implementation gaps” | Next.js 14 App Router, React 18, TypeScript, Tailwind; Next route handlers + `pg` + PostgreSQL | Clean (`main...origin/main`) |
+| Original public-site source | `9fa9c212e24b883b9f2912bca31259859040312b` — “Document CMS feature audit and implementation gaps” | Next.js 14 App Router, React 18, TypeScript, Tailwind; Next route handlers + `pg` + PostgreSQL | Clean at inspection |
 | `addigitaltech/School_result_portal` | `849ce901a07d7897a1099d5dc983573172591e6b` — “V3: add token checker and portal access controls” | React 18, TypeScript, Vite, React Router; Node/Express API + PostgreSQL | Clean (`main...origin/main`) |
 
 Inspected manifests, project trees, documentation/audits, routes, database schemas, auth and API code, representative page/component implementations, content modules, and public media. Repository inspection did **not** connect to any deployed service or database; production records cannot be inferred from repository files.
@@ -136,7 +136,7 @@ Credentials are encrypted server-side or injected by environment; never included
 
 ## 7. Migration/implementation order suggested by source dependencies
 
-1. Establish new private `emmaculate-full-website` Laravel repository; preserve source repos unchanged; choose supported Laravel/PHP version and environment configuration.
+1. Establish the private Laravel school-management repository; preserve source repos unchanged; choose supported Laravel/PHP version and environment configuration.
 2. Build shared schema, domain boundaries, seed/bootstrap settings, admin identity and policies; decide parent-child model and result isolation before importing records.
 3. Import the eight school JPEGs into media storage and seed factual CMS data from `content/*.ts`; preserve absent/placeholder official facts as absent or clearly unconfirmed.
 4. Port public pages/components faithfully, routing CMS-backed content into the original visual patterns; verify responsive, keyboard, reduced-motion and image behavior.

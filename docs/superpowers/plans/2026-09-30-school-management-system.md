@@ -1,8 +1,8 @@
-# Emmaculate Full Website Implementation Plan
+# School Management System Implementation Plan
 
 > **For agentic workers:** Implement task-by-task; keep each domain boundary and acceptance checks intact.
 
-**Goal:** Build one installable, modular Laravel school platform from the inspected website and results-portal repositories, then deliver it as `emmaculate-full-website.zip`.
+**Goal:** Build one installable, modular Laravel school platform from the inspected website and results-portal repositories, then deliver it as `school-management-system.zip`.
 
 **Architecture:** A server-rendered Laravel monolith uses shared identity and persistence with domain boundaries for Website/CMS, Media, SchoolManagement, Results, Payments, Audit, Notifications and IntegrationApi. Blade/Vite/Tailwind/Alpine preserve the public website's presentation; protected admin and role portals use separate layouts and server-side policies. PostgreSQL is the default local/production profile, and the ZIP includes environment templates—not credentials.
 
@@ -149,7 +149,7 @@
 
 **Files:** archive only; build reports in `docs/` as appropriate.
 
-**Produces:** `emmaculate-full-website.zip` containing one installable Laravel source project and no secrets/dependency caches.
+**Produces:** `school-management-system.zip` containing one installable Laravel source project and no secrets/dependency caches.
 
 - [ ] Run Composer validation, database migration/seed checks using a local test database when available, `php artisan test`, Vite production build and route/config inspections.
 - [ ] Check README instructions against a clean install path and list unconfigured production integrations explicitly.

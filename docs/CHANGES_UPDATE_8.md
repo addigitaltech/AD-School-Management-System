@@ -2,8 +2,8 @@
 
 ## What changed
 1. **Student ID replaces the admission number everywhere** (sign-in, Check Result page, student form, lists, PIN slips, printed report cards, CSV import). The ID is created **automatically** the moment a student record is created (typed, imported, or created from a user account) and is **never typed in or repeated**.
-   - Format: `PREFIX/SESSION/NUMBER`, e.g. **EAC/2627/0001**. 2627 is the short form of the session 2026/2027; 0001 is the student's running number within that session (a new session starts again at 0001).
-   - **The prefix is editable**: Admin console > School settings > *Student ID prefix* (default EAC). Changing it only affects students added afterwards, so the site can be reused by another school.
+   - Format: `PREFIX/SESSION/NUMBER`, e.g. **SCH/2627/0001**. 2627 is the short form of the session 2026/2027; 0001 is the student's running number within that session (a new session starts again at 0001).
+   - **The prefix is editable**: Admin console > School settings > *Student ID prefix* (default SCH). Changing it only affects students added afterwards, so the site can be reused by any school.
    - Concurrency-safe: a locked counter per prefix and session hands out each number once; if an older record already holds a number, the next free one is used.
    - The school's *Admissions* (applications) pages are unchanged; only the student identifier was renamed.
 2. **Older numbers**: Students list > **Assign Student IDs to older records** converts every student still carrying an old-style number to the new format (oldest first). Reprint PIN slips afterwards.
@@ -24,13 +24,13 @@ Changed: `app/Http/Controllers/PortalController.php`, `resources/views/site/part
 Needs Update 7C on main (student PINs, PIN slips view).
 
 ## Database
-One additive migration: `school_settings.student_id_prefix` (default EAC) and a `student_id_counters` table. The database column that stores the ID is still called `student_number`; only the labels and sign-in form field (`student_id`) changed. Nothing is dropped.
+One additive migration: `school_settings.student_id_prefix` (default SCH) and a `student_id_counters` table. The database column that stores the ID is still called `student_number`; only the labels and sign-in form field (`student_id`) changed. Nothing is dropped.
 
 ## After deploying
-1. School settings: check the **Student ID prefix** (EAC).
-2. Students list: **Assign Student IDs to older records** (existing students get EAC/2627/0001 style IDs).
+1. School settings: check the **Student ID prefix** (SCH).
+2. Students list: **Assign Student IDs to older records** (existing students get SCH/2627/0001 style IDs).
 3. People > **PIN slips**: reprint slips for the classes (old slips show old numbers).
-4. Tell students to sign in with the Student ID (EAC/2627/0001).
+4. Tell students to sign in with the Student ID (SCH/2627/0001).
 
 ## Not yet verified
 Written without being able to run PHP. The Filament download buttons (PIN slips page, ZIP for the whole school) and the Student/Teacher/Parent forms should be tried once on the live site.
