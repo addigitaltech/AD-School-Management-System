@@ -1,0 +1,116 @@
+# Rehearsal of the backup and restore scripts on THROWAWAY data. Uses no secrets and never touches Neon or any real database.
+# Two temporary PostgreSQL containers play "source" and "target". Run it from the Actions tab (workflow_dispatch) any time
+# the backup scripts or database schema change.
+name: Restore drill (throwaway data)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev/**"]
+    paths: ["scripts/db-*.sh", ".github/workflows/restore-drill.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    name: Backup, encrypt, restore, compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      source:
+        image: postgres:17
+        env: { POSTGRES_USER: drill, POSTGRES_PASSWORD: drill_throwaway, POSTGRES_DB: source_db }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd="pg_isready -U drill -d source_db" --health-interval=5s --health-timeout=5s --health-retries=10
+      target:
+        image: postgres:17
+        env: { POSTGRES_USER: drill, POSTGRES_PASSWORD: drill_throwaway, POSTGRES_DB: target_db }
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd="pg_isready -U drill -d target_db" --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      SRC_URL: postgresql://drill:drill_throwaway@127.0.0.1:5433/source_db
+      TGT_URL: postgresql://drill:drill_throwaway@127.0.0.1:5434/target_db
+      BACKUP_ARCHIVE_PASSPHRASE: drill-passphrase-not-a-secret-123
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          pg_dump --version
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: ctype, curl, dom, fileinfo, filter, gd, intl, mbstring, openssl, pdo_pgsql, pgsql, tokenizer, xml, zip, bcmath, exif, sodium
+          coverage: none
+          tools: composer:v2
+      - run: mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+      - run: composer install --no-progress --prefer-dist
+
+      - name: Build a throwaway source database (migrate and seed)
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:K1/7jk88xyfkY47JDAo+GE74WchQ8S9LpWlkslx9m8o=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5433"
+          DB_DATABASE: source_db
+          DB_USERNAME: drill
+          DB_PASSWORD: drill_throwaway
+          DB_SSLMODE: disable
+        run: |
+          php artisan migrate --force
+          php artisan db:seed --force
+
+      - name: Back up (dump, encrypt, checksum)
+        run: BACKUP_SOURCE_URL="$SRC_URL" BACKUP_OUT_DIR=./drill-backups bash scripts/db-backup.sh
+
+      - name: Guard check - restore must refuse without confirmation
+        run: |
+          f=$(ls drill-backups/*.gpg | head -1)
+          if RESTORE_TARGET_URL="$TGT_URL" bash scripts/db-restore.sh "$f"; then echo "::error::Restore ran without confirmation"; exit 1; fi
+          echo "Refused as expected."
+
+      - name: Guard check - restore must refuse to overwrite the source
+        run: |
+          f=$(ls drill-backups/*.gpg | head -1)
+          if BACKUP_SOURCE_URL="$SRC_URL" RESTORE_TARGET_URL="$SRC_URL" CONFIRM_OVERWRITE_TARGET=yes bash scripts/db-restore.sh "$f"; then echo "::error::Restore targeted the source"; exit 1; fi
+          echo "Refused as expected."
+
+      - name: Wrong passphrase must fail
+        run: |
+          f=$(ls drill-backups/*.gpg | head -1)
+          if BACKUP_ARCHIVE_PASSPHRASE="a-wrong-passphrase-0000" RESTORE_TARGET_URL="$TGT_URL" CONFIRM_OVERWRITE_TARGET=yes bash scripts/db-restore.sh "$f"; then echo "::error::Wrong passphrase was accepted"; exit 1; fi
+          echo "Rejected as expected."
+
+      - name: Restore into the throwaway target
+        run: |
+          f=$(ls drill-backups/*.gpg | head -1)
+          RESTORE_TARGET_URL="$TGT_URL" CONFIRM_OVERWRITE_TARGET=yes bash scripts/db-restore.sh "$f"
+
+      - name: Compare every table, source versus restored
+        run: |
+          fail=0; checked=0
+          for t in $(psql "$SRC_URL" -At -c "select tablename from pg_tables where schemaname='public' order by 1"); do
+            a=$(psql "$SRC_URL" -At -c "select count(*) from \"$t\"")
+            b=$(psql "$TGT_URL" -At -c "select count(*) from \"$t\"")
+            checked=$((checked+1))
+            if [ "$a" != "$b" ]; then echo "MISMATCH $t: source=$a restored=$b"; fail=1; fi
+          done
+          roles=$(psql "$TGT_URL" -At -c "select count(*) from roles")
+          {
+            echo "## Restore drill (throwaway data)"
+            echo "- Tables compared: **$checked**"
+            echo "- Roles in restored copy: **$roles**"
+            [ "$fail" = 0 ] && echo "- Result: **every table matches**" || echo "- Result: **MISMATCHES FOUND** (see log)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$checked" -ge 30 ] || { echo "::error::Only $checked tables found; the source looks incomplete"; exit 1; }
+          [ "$roles" -gt 0 ] || { echo "::error::No roles in the restored copy"; exit 1; }
+          exit $fail

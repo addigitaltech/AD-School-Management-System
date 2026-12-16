@@ -61,11 +61,16 @@ class DataBackup extends Page implements HasForms
                         Notification::make()->warning()->title('No school email configured')->body('Set the school email under Website > School Profile first.')->send();
                         return;
                     }
+                    $archivePassword = config('backup.email_passphrase');
+                    if (blank($archivePassword) && config('backup.require_email_encryption')) {
+                        Notification::make()->danger()->title('Backup encryption is not set up')->body('Backups contain student records, so they are not emailed unencrypted. Ask your administrator to set BACKUP_ARCHIVE_PASSPHRASE (16 or more characters).')->send();
+                        return;
+                    }
                     $term = AcademicTerm::query()->with('session')->findOrFail((int) $data['term_id']);
                     $previous = AcademicTerm::query()->where('academic_session_id', $term->academic_session_id)->where('sequence', '<', $term->sequence)->orderByDesc('sequence')->first() ?: $term;
                     $service = app(BackupArchiveService::class);
-                    $resultsPath = $service->resultsZip($previous);
-                    $peoplePath = $service->peopleZip();
+                    $resultsPath = $service->resultsZip($previous, $archivePassword);
+                    $peoplePath = $service->peopleZip(null, $archivePassword);
                     try {
                         \Illuminate\Support\Facades\Mail::to($schoolEmail)->send(new BackupArchiveMail($previous->session?->name.' — '.$previous->name, $resultsPath, $peoplePath));
                         $term->forceFill(['backup_emailed_at' => now()])->saveQuietly();
@@ -87,7 +92,7 @@ class DataBackup extends Page implements HasForms
                     abort_unless(static::canAccess(), 403);
                     $term = filled($data['term_id'] ?? null) ? AcademicTerm::query()->find((int) $data['term_id']) : null;
                     $path = app(BackupArchiveService::class)->resultsZip($term);
-                    return response()->download($path, 'abu-science-college-results-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend(true);
+                    return response()->download($path, 'school-results-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend(true);
                 }),
             Action::make('restoreResults')
                 ->label('Restore bulk results ZIP')
@@ -123,7 +128,7 @@ class DataBackup extends Page implements HasForms
                 ->action(function (array $data) {
                     abort_unless(static::canAccess(), 403);
                     $path = app(BackupArchiveService::class)->peopleZip((string) $data['passphrase']);
-                    return response()->download($path, 'abu-science-college-people-encrypted-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend(true);
+                    return response()->download($path, 'school-people-encrypted-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend(true);
                 }),
             Action::make('restoreEncryptedPeople')
                 ->label('Restore encrypted people ZIP')
@@ -156,7 +161,7 @@ class DataBackup extends Page implements HasForms
         abort_unless(static::canAccess(), 403);
         $term = filled($this->data['term_id'] ?? null) ? AcademicTerm::query()->find((int) $this->data['term_id']) : null;
         $path = app(BackupArchiveService::class)->resultsZip($term);
-        return response()->streamDownload(function () use ($path): void { readfile($path); @unlink($path); }, 'abu-science-college-results-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip']);
+        return response()->streamDownload(function () use ($path): void { readfile($path); @unlink($path); }, 'school-results-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip']);
     }
 
     public function downloadPeople()
@@ -164,7 +169,7 @@ class DataBackup extends Page implements HasForms
         abort_unless(static::canAccess(), 403); $passphrase = trim((string) ($this->data['backup_passphrase'] ?? ''));
         if (mb_strlen($passphrase) < 12) { Notification::make()->warning()->title('Enter a passphrase of at least 12 characters')->body('The passphrase encrypts the login credential hashes in the download.')->send(); return null; }
         $path = app(BackupArchiveService::class)->peopleZip($passphrase);
-        return response()->streamDownload(function () use ($path): void { readfile($path); @unlink($path); }, 'abu-science-college-people-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip']);
+        return response()->streamDownload(function () use ($path): void { readfile($path); @unlink($path); }, 'school-people-'.now()->format('Ymd-His').'.zip', ['Content-Type' => 'application/zip']);
     }
 
     public function restore(): void

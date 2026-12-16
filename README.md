@@ -33,7 +33,7 @@ php artisan serve             # http://127.0.0.1:8000 (website), /admin (admin a
 Step-by-step for XAMPP: [docs/INSTALL_XAMPP.md](docs/INSTALL_XAMPP.md). For cPanel: [docs/CPANEL_DEPLOYMENT.md](docs/CPANEL_DEPLOYMENT.md) (you can build the upload ZIP from GitHub: **Actions > Build cPanel release > Run workflow**).
 
 ## Main features
-- **Student ID** made automatically (e.g. `EAC/2627/0001`: school prefix / short session / running number). The prefix is set in School settings.
+- **Student ID** made automatically (e.g. `SCH/2627/0001`: school prefix / short session / running number). The prefix is set in School settings.
 - **Results**: enter by student or subject, class teacher remarks and ratings, publish per class, positions and cumulative results, A4 portrait report cards (print or PDF).
 - **Checking results**: students/parents sign in with Student ID, surname and an optional PIN; the public Check Result page lets people choose the session and term. PIN use is a switch in Portal settings.
 - **PIN slips** printed in bulk for a class or the whole school.
@@ -62,3 +62,14 @@ Keep gateway keys only in the deployment environment (`.env` or the host's varia
 For a live cPanel installation, start with [`docs/CPANEL_DEPLOYMENT.md`](docs/CPANEL_DEPLOYMENT.md), then follow the operator workflow in [`docs/SUPER_ADMIN_SETUP_GUIDE.md`](docs/SUPER_ADMIN_SETUP_GUIDE.md). The student import columns and a valid two-row example are in [`docs/CSV_STUDENT_IMPORT_FORMAT.md`](docs/CSV_STUDENT_IMPORT_FORMAT.md) and [`docs/student-import-example.csv`](docs/student-import-example.csv).
 
 Other references: `docs/ADMIN_GUIDE.md` (admin menu summary), `docs/PAYMENTS.md`, `docs/EMAIL_SETUP.md`, `docs/SECURITY.md`, `docs/TRAFFIC_PLAN_CPANEL.md`, and `docs/CBT_INTEGRATION_PLAN.md` (connecting a CBT/exam website).
+
+
+## Deploying and operating (Render, Neon, Cloudflare R2)
+One school = one installation (own services, database and storage bucket). Start here:
+
+- `docs/GO_LIVE_CHECKLIST.md`: the gates to pass before a school goes live.
+- `docs/DEPLOY_RENDER_NEON_R2.md`: step-by-step setup for a new school.
+- `docs/BACKUP_AND_RECOVERY.md`: backups, restores and the restore drill.
+- `docs/SECURITY.md`: security notes and start-up checks.
+- `docs/PHASE_0_REPORT.md`: what Phase 0 changed and what is still unverified.
+- `render.yaml`: Blueprint template. Copy and rename it for each school.

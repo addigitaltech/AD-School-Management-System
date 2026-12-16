@@ -22,6 +22,12 @@ class SendTermBackup extends Command
             return self::SUCCESS;
         }
 
+        $archivePassword = config('backup.email_passphrase');
+        if (blank($archivePassword) && config('backup.require_email_encryption')) {
+            $this->error('BACKUP_ARCHIVE_PASSPHRASE is not set, so no backup was emailed: backups contain student records and are never emailed unencrypted. Set a passphrase of 16 or more characters.');
+            return self::FAILURE;
+        }
+
         $days = max(0, min(30, (int) $this->option('days')));
         $today = now()->startOfDay();
         $cutoff = now()->addDays($days)->endOfDay();
@@ -44,8 +50,8 @@ class SendTermBackup extends Command
                 ->orderByDesc('sequence')
                 ->first() ?: $term;
             $service = app(BackupArchiveService::class);
-            $resultsPath = $service->resultsZip($previous);
-            $peoplePath = $service->peopleZip();
+            $resultsPath = $service->resultsZip($previous, $archivePassword);
+            $peoplePath = $service->peopleZip(null, $archivePassword);
             try {
                 Mail::to($email)->send(new BackupArchiveMail($previous->session?->name.' — '.$previous->name, $resultsPath, $peoplePath));
                 $term->forceFill(['backup_emailed_at' => now()])->saveQuietly();

@@ -17,7 +17,7 @@ use ZipArchive;
 
 final class BackupArchiveService
 {
-    public function resultsZip(?AcademicTerm $term = null): string
+    public function resultsZip(?AcademicTerm $term = null, ?string $archivePassword = null): string
     {
         $termQuery = $term ? 'term-'.$term->id : 'all-terms';
         $path = storage_path('app/'.Str::uuid().'-results.zip');
@@ -42,12 +42,13 @@ final class BackupArchiveService
         rewind($handle);
         $zip->addFromString('results.csv', stream_get_contents($handle));
         fclose($handle);
-        $zip->addFromString('README.txt', "Abu Science College results backup\nScope: {$termQuery}\n\nImport matches students by student_id and subjects by subject_code (or subject_name). It never deletes existing records.\n");
+        $zip->addFromString('README.txt', "School results backup\nScope: {$termQuery}\n\nImport matches students by student_id and subjects by subject_code (or subject_name). It never deletes existing records.\n");
+        $this->protect($zip, $archivePassword);
         $zip->close();
         return $path;
     }
 
-    public function peopleZip(?string $passphrase = null): string
+    public function peopleZip(?string $passphrase = null, ?string $archivePassword = null): string
     {
         $path = storage_path('app/'.Str::uuid().'-people.zip');
         $zip = $this->zip($path);
@@ -82,14 +83,15 @@ final class BackupArchiveService
             });
             rewind($handle); $zip->addFromString($name.'.csv', stream_get_contents($handle)); fclose($handle);
         }
-        $zip->addFromString('README.txt', "Abu Science College people backup\n\nWhen a passphrase was supplied, credentials.enc contains password hashes encrypted with that passphrase. The passphrase is required to restore accounts with their existing passwords. Plain-text passwords are never exported. Without a passphrase, the archive contains profile data only.\n");
+        $zip->addFromString('README.txt', "School people backup\n\nWhen a passphrase was supplied, credentials.enc contains password hashes encrypted with that passphrase. The passphrase is required to restore accounts with their existing passwords. Plain-text passwords are never exported. Without a passphrase, the archive contains profile data only.\n");
+        $this->protect($zip, $archivePassword);
         $zip->close();
         return $path;
     }
 
-    public function importResults(string $path): array
+    public function importResults(string $path, ?string $archivePassword = null): array
     {
-        $zip = $this->open($path); $stream = $zip->getStream('results.csv');
+        $zip = $this->open($path, $archivePassword); $stream = $zip->getStream('results.csv');
         if (! $stream) throw ValidationException::withMessages(['file' => 'The ZIP must contain results.csv.']);
         $header = fgetcsv($stream); $header = array_map(fn ($value) => Str::snake(trim((string) $value)), $header ?: []);
         foreach (['student_id', 'subject_name', 'session', 'term'] as $required) if (! in_array($required, $header, true)) throw ValidationException::withMessages(['file' => 'results.csv is missing '.$required.'.']);
@@ -111,9 +113,9 @@ final class BackupArchiveService
         $zip->close(); return compact('created', 'updated', 'errors');
     }
 
-    public function importPeople(string $path, ?string $passphrase = null): array
+    public function importPeople(string $path, ?string $passphrase = null, ?string $archivePassword = null): array
     {
-        $zip = $this->open($path); $updated = 0; $created = 0; $errors = [];
+        $zip = $this->open($path, $archivePassword); $updated = 0; $created = 0; $errors = [];
         $credentialsStream = $zip->getStream('credentials.enc');
         if ($credentialsStream) {
             if (blank($passphrase)) throw ValidationException::withMessages(['passphrase' => 'Enter the backup passphrase to restore login accounts.']);
@@ -146,7 +148,24 @@ final class BackupArchiveService
     }
 
     private function zip(string $path): ZipArchive { $zip = new ZipArchive(); if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) throw ValidationException::withMessages(['file' => 'Could not create the backup ZIP.']); return $zip; }
-    private function open(string $path): ZipArchive { $zip = new ZipArchive(); if ($zip->open($path) !== true) throw ValidationException::withMessages(['file' => 'The backup ZIP could not be opened.']); return $zip; }
+    private function open(string $path, ?string $archivePassword = null): ZipArchive
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) throw ValidationException::withMessages(['file' => 'The backup ZIP could not be opened.']);
+        // Emailed backups are AES-encrypted with this installation's passphrase. Setting it is harmless for plain ZIPs.
+        $password = $archivePassword ?: config('backup.email_passphrase');
+        if (filled($password)) $zip->setPassword((string) $password);
+        return $zip;
+    }
+
+    /** AES-256 encrypts every file in the archive when a password is supplied. */
+    private function protect(ZipArchive $zip, ?string $password): void
+    {
+        if (blank($password)) return;
+        if (! defined('ZipArchive::EM_AES_256')) throw ValidationException::withMessages(['file' => 'This server cannot create encrypted ZIP files.']);
+        $zip->setPassword($password);
+        for ($i = 0; $i < $zip->numFiles; $i++) $zip->setEncryptionIndex($i, ZipArchive::EM_AES_256);
+    }
 
     private function encryptCredentials(array $credentials, string $passphrase): string
     {
@@ -154,13 +173,13 @@ final class BackupArchiveService
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
         $key = sodium_crypto_pwhash(SODIUM_CRYPTO_SECRETBOX_KEYBYTES, $passphrase, $salt, SODIUM_CRYPTO_PWHASH_OPSLIMIT_MODERATE, SODIUM_CRYPTO_PWHASH_MEMLIMIT_MODERATE);
         $ciphertext = sodium_crypto_secretbox(json_encode($credentials, JSON_THROW_ON_ERROR), $nonce, $key);
-        return "EMMACULATE-CREDENTIALS-V2\n".base64_encode($salt).'.'.base64_encode($nonce).'.'.base64_encode($ciphertext);
+        return "SCHOOL-CREDENTIALS-V2\n".base64_encode($salt).'.'.base64_encode($nonce).'.'.base64_encode($ciphertext);
     }
 
     private function decryptCredentials(string $payload, string $passphrase): array
     {
         [$header, $encoded] = array_pad(explode("\n", $payload, 2), 2, '');
-        if ($header !== 'EMMACULATE-CREDENTIALS-V2') throw ValidationException::withMessages(['passphrase' => 'This credentials file is not a supported backup format.']);
+        if (!in_array($header, ['SCHOOL-CREDENTIALS-V2', 'EMMACULATE-CREDENTIALS-V2'], true)) throw ValidationException::withMessages(['passphrase' => 'This credentials file is not a supported backup format.']); // brand-guard:allow legacy backup header, still accepted when restoring
         [$salt, $nonce, $ciphertext] = array_pad(explode('.', trim($encoded), 3), 3, '');
         $salt = base64_decode($salt, true); $nonce = base64_decode($nonce, true); $ciphertext = base64_decode($ciphertext, true);
         if ($salt === false || $nonce === false || $ciphertext === false) throw ValidationException::withMessages(['file' => 'The encrypted credentials file is invalid.']);

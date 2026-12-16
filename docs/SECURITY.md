@@ -43,3 +43,14 @@ Point your domain's nameservers to Cloudflare (free plan). It hides the server a
 - **Settings > Security check** tells you, in plain words, which important settings still need attention.
 - Package vulnerabilities are checked every week (`.github/workflows/security.yml`) and Dependabot proposes fixes.
 - Strongly recommended on top of this: Cloudflare in front of the site with its free web application firewall and "Bot Fight Mode" on, two-person rule for the Super Admin login, and off-server backups.
+
+## Phase 0 hardening (AD School Management System)
+- **Start-up safety check:** `php artisan school:preflight` runs when the container starts. In production it refuses to start if
+  `APP_DEBUG=true` or `APP_KEY` is missing, and it warns about plain-HTTP URLs, weak database SSL, local file storage on Render,
+  missing Turnstile keys, a missing backup passphrase and a leftover `SCHOOL_ADMIN_PASSWORD`. `PREFLIGHT_STRICT=false` overrides it.
+- **Emailed backups are encrypted:** the results and people ZIPs are AES-256 encrypted with `BACKUP_ARCHIVE_PASSPHRASE` (16+ random
+  characters). Without it, backups are not emailed. Open them with 7-Zip, WinZip or Keka; the in-app restore uses the same passphrase
+  automatically. Keep a copy of the passphrase somewhere safe, because it cannot be recovered.
+- **Per-school secrets:** each school has its own database, R2 bucket, R2 token, `APP_KEY` and passphrase. Never reuse them.
+- **Known limits (not yet addressed):** the admin panel's content security policy still needs `unsafe-eval` (a Filament 3 requirement)
+  and allows images from any HTTPS source; there is no two-factor sign-in for administrators yet.

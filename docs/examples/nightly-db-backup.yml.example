@@ -1,0 +1,35 @@
+# EXAMPLE ONLY. Not active: it lives in docs/ on purpose. To use it, copy it to .github/workflows/nightly-db-backup.yml.
+# IMPORTANT: this stores production credentials as GitHub secrets. Enable it only with the owner's approval, use a READ-ONLY
+# Neon role for the dump, and an R2 token limited to the backup bucket. One copy of this workflow per school repository/installation.
+name: Nightly database backup
+
+on:
+  schedule:
+    - cron: "30 1 * * *"   # 01:30 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 17 client tools (match your Neon Postgres version)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump, encrypt and upload to R2
+        env:
+          BACKUP_SOURCE_URL: ${{ secrets.NEON_DIRECT_URL_READONLY }}
+          BACKUP_ARCHIVE_PASSPHRASE: ${{ secrets.BACKUP_ARCHIVE_PASSPHRASE }}
+          BACKUP_UPLOAD_BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+          BACKUP_UPLOAD_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: bash scripts/db-backup.sh
