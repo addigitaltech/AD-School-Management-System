@@ -16,7 +16,7 @@ class Student extends Model
 
     protected static function booted(): void
     {
-        // Every student gets a Student ID (EAC/2627/0001) automatically the moment the record is created.
+        // Every student gets a Student ID (SCH/2627/0001) automatically the moment the record is created.
         static::creating(function (self $student): void {
             if (blank($student->student_number)) {
                 $student->student_number = \App\Domain\Identity\StudentIdGenerator::next();

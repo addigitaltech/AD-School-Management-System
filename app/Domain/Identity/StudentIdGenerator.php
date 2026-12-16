@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Automatic Student IDs: PREFIX/SESSION/NUMBER, e.g. EAC/2627/0001.
- *  - PREFIX is the school's own code, editable in the school information settings (default EAC);
+ * Automatic Student IDs: PREFIX/SESSION/NUMBER, e.g. SCH/2627/0001.
+ *  - PREFIX is the school's own code, editable in the school information settings (default SCH);
  *  - SESSION is the short form of the academic session the student is entered in (2026/2027 becomes 2627);
  *  - NUMBER is the next running number for that prefix and session, padded to four digits.
  * An ID is handed out the moment a student record is created, never typed in, and never repeated.

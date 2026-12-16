@@ -5,7 +5,7 @@ These are recommendations for when the CBT site is built. Nothing here needs to 
 ## What the two systems share
 | Information | Lives in | Used by CBT for |
 |---|---|---|
-| **Student ID** (`EAC/2627/0001`) | Results site (created automatically, never repeated) | The one identifier on both sides |
+| **Student ID** (`SCH/2627/0001`) | Results site (created automatically, never repeated) | The one identifier on both sides |
 | Classes, arms, subjects, current session/term | Results site | Who may sit which exam |
 | Student list per class/arm (name, Student ID, passport photo) | Results site | Exam registers and the photo on the exam screen |
 | Exam scores | CBT site | Sent back to become the CA or exam mark in the results |

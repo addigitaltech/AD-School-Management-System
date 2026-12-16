@@ -107,7 +107,7 @@ class DesignRefreshSeeder extends Seeder
             $updates['favicon_path'] = 'migrated-images/logo.jpg';
         }
         if (! filled($settings->description)) {
-            $updates['description'] = 'Abu Science College is a secondary school in Ugbe Akoko, Ondo State, Nigeria, committed to quality education, academic excellence, scientific understanding and technological advancement.';
+            $updates['description'] = 'Demo School is a secondary school in Your Town, Your State, Nigeria, committed to quality education, academic excellence, scientific understanding and technological advancement.';
         }
         if ($updates !== []) {
             $settings->forceFill($updates)->save();
@@ -163,7 +163,7 @@ class DesignRefreshSeeder extends Seeder
             'cta.admissions' => ['title' => 'Admissions · 2026/2027', 'description' => 'Contact the school to confirm availability, requirements, procedures and fees.', 'content' => []],
             'cta.join' => ['title' => 'Admissions are open', 'description' => 'Opportunities for JSS1 and SS1 are listed for the 2026/2027 academic session. Contact the school to confirm details.', 'content' => []],
             'cta.academics' => ['title' => 'Building Future Leaders', 'description' => 'Knowledge, science and technology.', 'content' => []],
-            'mission.closing' => ['title' => null, 'description' => 'READERS ARE LEADERS — knowledge is the foundation of leadership and success.', 'content' => []],
+            'mission.closing' => ['title' => null, 'description' => 'Excellence in Education — knowledge is the foundation of leadership and success.', 'content' => []],
         ];
 
         $order = 0;
@@ -237,10 +237,10 @@ class DesignRefreshSeeder extends Seeder
         HeroSlide::query()->create([
             'eyebrow' => null,
             'heading' => $heading,
-            'body' => 'Building future leaders through knowledge, science and technology. Abu Science College is committed to academic excellence, curiosity and responsible character.',
+            'body' => 'Building future leaders through knowledge, science and technology. Demo School is committed to academic excellence, curiosity and responsible character.',
             'image_id' => $imageId,
             'image_path' => $path,
-            'image_alt' => 'Abu Science College campus building',
+            'image_alt' => 'Demo School campus building',
             'cta_label' => 'Discover More',
             'cta_url' => '/about',
             'is_enabled' => true,
@@ -255,7 +255,7 @@ class DesignRefreshSeeder extends Seeder
             return;
         }
         $page->content_blocks = [
-            ['type' => 'paragraph', 'text' => 'Abu Science College is a secondary school in Ugbe Akoko, Ondo State, Nigeria. The school’s establishment history and other historical details have not yet been supplied. This page will be updated with verified information from the school administration.'],
+            ['type' => 'paragraph', 'text' => 'Demo School is a secondary school in Your Town, Your State, Nigeria. The school’s establishment history and other historical details have not yet been supplied. This page will be updated with verified information from the school administration.'],
         ];
         $page->metadata = array_merge(is_array($page->metadata) ? $page->metadata : [], ['layout' => 'chapters']);
         $page->save();

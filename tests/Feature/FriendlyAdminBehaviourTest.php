@@ -58,7 +58,7 @@ class FriendlyAdminBehaviourTest extends TestCase
         $parentUser = User::factory()->create(['email' => 'parent@example.com']);
         $parentUser->assignRole('Parent');
         ParentProfile::query()->create(['user_id' => $parentUser->id, 'full_name' => 'A Parent', 'email' => 'parent@example.com']);
-        $student = User::factory()->create(['email' => 'student-1@students.emmaculateacademy.invalid']);
+        $student = User::factory()->create(['email' => 'student-1@students.school.invalid']);
         $student->assignRole('Student');
         NewsPost::query()->create(['title' => 'Big News', 'content' => 'Details', 'status' => 'published']);
         SchoolEvent::query()->create(['title' => 'Open Day', 'starts_at' => now()->addWeek(), 'status' => 'published']);

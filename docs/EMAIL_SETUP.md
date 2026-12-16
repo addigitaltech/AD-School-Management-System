@@ -15,7 +15,7 @@ MAIL_USERNAME=<provider SMTP login>
 MAIL_PASSWORD=<provider SMTP key>
 MAIL_SCHEME=null
 MAIL_FROM_ADDRESS=noreply@<your verified domain>
-MAIL_FROM_NAME="Emmaculate Academy"
+MAIL_FROM_NAME="the school"
 APP_URL=https://<your real site address>
 ```
 (`APP_URL` must be the real https address, otherwise the reset link in the email points to the wrong place.)

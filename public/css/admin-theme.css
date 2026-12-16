@@ -1,32 +1,32 @@
 /*
- * Abu Science College — admin console polish (Filament 3).
+ * Admin console polish (Filament 3).
  * A plain stylesheet loaded after Filament's own CSS through a panel render hook,
  * so it needs no Tailwind/Vite build. Only stable `fi-*` class names are targeted;
  * if a selector stops matching after a Filament upgrade, the panel still works unstyled.
  */
 :root {
-    --abu-navy-950: #041433;
-    --abu-navy-800: #0a1f4a;
-    --abu-gold: #e2a52c;
-    --abu-line: rgba(15, 23, 42, .09);
-    --abu-card-shadow: 0 1px 2px rgba(4, 20, 51, .05), 0 6px 20px rgba(4, 20, 51, .06);
+    --ad-navy-950: #041433;
+    --ad-navy-800: #0a1f4a;
+    --ad-gold: #e2a52c;
+    --ad-line: rgba(15, 23, 42, .09);
+    --ad-card-shadow: 0 1px 2px rgba(4, 20, 51, .05), 0 6px 20px rgba(4, 20, 51, .06);
 }
 html { -webkit-text-size-adjust: 100%; }
 body.fi-body { overflow-x: clip; }
 
 /* ---- Layout shell ---- */
-.fi-topbar > nav { box-shadow: 0 1px 0 var(--abu-line); backdrop-filter: saturate(1.4) blur(8px); }
+.fi-topbar > nav { box-shadow: 0 1px 0 var(--ad-line); backdrop-filter: saturate(1.4) blur(8px); }
 .fi-sidebar-nav { padding-block: 1rem; }
 .fi-sidebar-item-button, .fi-sidebar-group-button { min-height: 2.6rem; border-radius: .7rem; }
 .fi-sidebar-item.fi-active > .fi-sidebar-item-button { position: relative; font-weight: 600; }
-.fi-sidebar-item.fi-active > .fi-sidebar-item-button::before { content: ''; position: absolute; left: -.5rem; top: 22%; bottom: 22%; width: 4px; border-radius: 4px; background: var(--abu-gold); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-button::before { content: ''; position: absolute; left: -.5rem; top: 22%; bottom: 22%; width: 4px; border-radius: 4px; background: var(--ad-gold); }
 .fi-sidebar-group-label { letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
 .fi-header-heading { letter-spacing: -.01em; }
 .fi-main { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
 
 /* ---- Cards, stats, sections ---- */
 .fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat, .fi-wi-chart, .fi-fo-wizard {
-    border-radius: 1rem; box-shadow: var(--abu-card-shadow);
+    border-radius: 1rem; box-shadow: var(--ad-card-shadow);
 }
 .fi-wi-stats-overview-stat { transition: box-shadow .18s, transform .18s; }
 a.fi-wi-stats-overview-stat:hover, .fi-wi-stats-overview-stat:has(a):hover { box-shadow: 0 10px 28px rgba(4, 20, 51, .14); transform: translateY(-1px); }
@@ -34,14 +34,14 @@ a.fi-wi-stats-overview-stat:hover, .fi-wi-stats-overview-stat:has(a):hover { box
 .fi-badge { font-weight: 600; }
 
 /* ---- "Start here" tiles ---- */
-.abu-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
-.abu-tile { display: flex; align-items: center; gap: .85rem; min-height: 4rem; padding: .85rem 1rem; border: 1px solid var(--abu-line); border-radius: .9rem; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.abu-tile:hover { border-color: var(--abu-gold); box-shadow: 0 8px 22px rgba(4, 20, 51, .12); transform: translateY(-1px); }
-.abu-tile__icon { display: inline-flex; flex: none; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; border-radius: .8rem; background: rgb(var(--primary-50)); color: rgb(var(--primary-700)); }
-.dark .abu-tile__icon { background: rgba(255, 255, 255, .08); color: var(--abu-gold); }
-.abu-tile__text { display: block; min-width: 0; }
-.abu-tile__text strong { display: block; font-weight: 600; }
-.abu-tile__text span { display: block; font-size: .8rem; opacity: .7; }
+.ad-tiles { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.ad-tile { display: flex; align-items: center; gap: .85rem; min-height: 4rem; padding: .85rem 1rem; border: 1px solid var(--ad-line); border-radius: .9rem; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ad-tile:hover { border-color: var(--ad-gold); box-shadow: 0 8px 22px rgba(4, 20, 51, .12); transform: translateY(-1px); }
+.ad-tile__icon { display: inline-flex; flex: none; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; border-radius: .8rem; background: rgb(var(--primary-50)); color: rgb(var(--primary-700)); }
+.dark .ad-tile__icon { background: rgba(255, 255, 255, .08); color: var(--ad-gold); }
+.ad-tile__text { display: block; min-width: 0; }
+.ad-tile__text strong { display: block; font-weight: 600; }
+.ad-tile__text span { display: block; font-size: .8rem; opacity: .7; }
 
 /* ---- Tables ---- */
 .fi-ta-header-cell { font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }

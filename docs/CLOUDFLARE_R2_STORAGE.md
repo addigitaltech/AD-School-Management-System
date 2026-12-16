@@ -1,4 +1,4 @@
-# Cloudflare R2 storage for Abu Science College
+# Cloudflare R2 storage for the school
 
 ## Why storage is changing
 

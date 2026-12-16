@@ -22,12 +22,12 @@ class PublicContentSeeder extends Seeder
     public function run(): void
     {
         $imageMeta = [
-            'logo.jpg' => ['Official Abu Science College crest', 'Abu Science College crest'],
-            'school-gate.jpg' => ['Abu Science College campus building', 'Campus building'],
-            'campus-building-2.jpg' => ['Abu Science College campus building', 'School campus'],
-            'students-group.jpg' => ['Students of Abu Science College in school uniform', 'Students'],
-            'students-reading.jpg' => ['Abu Science College students with their books', 'Students and books'],
-            'textbooks.jpg' => ['Abu Science College students with their books', 'Students and books'],
+            'logo.jpg' => ['Official Demo School crest', 'Demo School crest'],
+            'school-gate.jpg' => ['Demo School campus building', 'Campus building'],
+            'campus-building-2.jpg' => ['Demo School campus building', 'School campus'],
+            'students-group.jpg' => ['Students of Demo School in school uniform', 'Students'],
+            'students-reading.jpg' => ['Demo School students with their books', 'Students and books'],
+            'textbooks.jpg' => ['Demo School students with their books', 'Students and books'],
         ];
         $media = [];
         foreach ($imageMeta as $filename => [$alt, $caption]) {
@@ -47,13 +47,13 @@ class PublicContentSeeder extends Seeder
         }
 
         SchoolSettings::query()->updateOrCreate(['id' => 1], [
-            'school_name' => 'Abu Science College',
-            'short_name' => 'Abu Science College',
-            'motto' => 'READERS ARE LEADERS',
-            'description' => 'Abu Science College is a secondary school in Ugbe Akoko, Ondo State, Nigeria. The school is committed to quality education, academic excellence, scientific understanding and technological advancement, nurturing disciplined, confident and responsible learners.',
+            'school_name' => 'Demo School',
+            'short_name' => 'Demo School',
+            'motto' => 'Excellence in Education',
+            'description' => 'Demo School is a secondary school in Your Town, Your State, Nigeria. The school is committed to quality education, academic excellence, scientific understanding and technological advancement, nurturing disciplined, confident and responsible learners.',
             'logo_path' => 'migrated-images/logo.jpg',
             'favicon_path' => 'migrated-images/logo.jpg',
-            'address' => 'Ugbe Akoko, Ondo State, Nigeria',
+            'address' => 'Your Town, Your State, Nigeria',
             'phone_primary' => '+234 815 533 2069',
             'phone_secondary' => '0903 598 9153',
             'email' => null,
@@ -78,9 +78,9 @@ class PublicContentSeeder extends Seeder
         ]);
 
         $slides = [
-            ['eyebrow' => 'ABU SCIENCE COLLEGE · UGBE AKOKO', 'heading' => 'Readers Are Leaders', 'body' => 'Building future leaders through knowledge, science and technology. A secondary school community committed to academic excellence, curiosity and responsible character.', 'image' => 'school-gate.jpg', 'alt' => 'Abu Science College campus building', 'cta_label' => 'Discover Our School', 'cta_url' => '/about', 'secondary_cta_label' => 'Admissions', 'secondary_cta_url' => '/admissions'],
-            ['eyebrow' => 'JUNIOR & SENIOR SECONDARY', 'heading' => 'Learn with curiosity. Lead with knowledge.', 'body' => 'Our academic programme serves JSS1–JSS3 and SS1–SS3, with a focus on strong learning foundations and preparation for further study.', 'image' => 'students-group.jpg', 'alt' => 'Abu Science College students in school uniform', 'cta_label' => 'Explore Academics', 'cta_url' => '/academics'],
-            ['eyebrow' => 'EARLY JAMB FAMILIARISATION', 'heading' => 'SS1 today. JAMB ready already!', 'body' => 'Early exposure to the JAMB examination environment helps students build confidence and become familiar with computer-based testing.', 'image' => 'textbooks.jpg', 'alt' => 'Abu Science College students holding books', 'cta_label' => 'Meet Our JAMB Achievers', 'cta_url' => '/jamb-achievers'],
+            ['eyebrow' => 'DEMO SCHOOL · YOUR TOWN', 'heading' => 'Excellence in Education', 'body' => 'Building future leaders through knowledge, science and technology. A secondary school community committed to academic excellence, curiosity and responsible character.', 'image' => 'school-gate.jpg', 'alt' => 'Demo School campus building', 'cta_label' => 'Discover Our School', 'cta_url' => '/about', 'secondary_cta_label' => 'Admissions', 'secondary_cta_url' => '/admissions'],
+            ['eyebrow' => 'JUNIOR & SENIOR SECONDARY', 'heading' => 'Learn with curiosity. Lead with knowledge.', 'body' => 'Our academic programme serves JSS1–JSS3 and SS1–SS3, with a focus on strong learning foundations and preparation for further study.', 'image' => 'students-group.jpg', 'alt' => 'Demo School students in school uniform', 'cta_label' => 'Explore Academics', 'cta_url' => '/academics'],
+            ['eyebrow' => 'EARLY JAMB FAMILIARISATION', 'heading' => 'SS1 today. JAMB ready already!', 'body' => 'Early exposure to the JAMB examination environment helps students build confidence and become familiar with computer-based testing.', 'image' => 'textbooks.jpg', 'alt' => 'Demo School students holding books', 'cta_label' => 'Meet Our JAMB Achievers', 'cta_url' => '/jamb-achievers'],
         ];
         foreach ($slides as $index => $slide) {
             HeroSlide::query()->updateOrCreate(['heading' => $slide['heading']], [
@@ -94,7 +94,7 @@ class PublicContentSeeder extends Seeder
         }
 
         $programmes = [
-            ['level' => 'junior secondary', 'title' => 'Junior Secondary School', 'slug' => 'junior-secondary', 'intro' => 'The junior secondary programme comprises JSS1, JSS2 and JSS3. Abu Science College encourages academic excellence, scientific curiosity, reading, critical thinking and good character.', 'approach' => ['JSS1', 'JSS2', 'JSS3'], 'placeholder_note' => 'Detailed curriculum and subject combinations should be confirmed by the school administration.', 'image_id' => $media['students-group.jpg']->id, 'image_path' => $media['students-group.jpg']->path],
+            ['level' => 'junior secondary', 'title' => 'Junior Secondary School', 'slug' => 'junior-secondary', 'intro' => 'The junior secondary programme comprises JSS1, JSS2 and JSS3. Demo School encourages academic excellence, scientific curiosity, reading, critical thinking and good character.', 'approach' => ['JSS1', 'JSS2', 'JSS3'], 'placeholder_note' => 'Detailed curriculum and subject combinations should be confirmed by the school administration.', 'image_id' => $media['students-group.jpg']->id, 'image_path' => $media['students-group.jpg']->path],
             ['level' => 'senior secondary', 'title' => 'Senior Secondary School', 'slug' => 'senior-secondary', 'intro' => 'The senior secondary programme comprises SS1, SS2 and SS3. Learning is oriented toward academic achievement, scientific and technological understanding, and preparation for higher education.', 'approach' => ['SS1', 'SS2', 'SS3'], 'placeholder_note' => 'Detailed curriculum, subject combinations and examination information should be confirmed by the school administration.', 'image_id' => $media['textbooks.jpg']->id, 'image_path' => $media['textbooks.jpg']->path],
         ];
         foreach ($programmes as $index => $programme) {
@@ -119,9 +119,9 @@ class PublicContentSeeder extends Seeder
         foreach ($albums as $slug => $title) {
             $album = GalleryAlbum::query()->updateOrCreate(['slug' => $slug], ['title' => $title, 'status' => 'published']);
             $images = match ($slug) {
-                'campus' => [['school-gate.jpg', 'Abu Science College campus building'], ['campus-building-2.jpg', 'A view of the Abu Science College campus']],
-                'academics' => [['textbooks.jpg', 'Students of Abu Science College holding books'], ['students-reading.jpg', 'Students of Abu Science College with their books']],
-                default => [['students-group.jpg', 'Students of Abu Science College in school uniform']],
+                'campus' => [['school-gate.jpg', 'Demo School campus building'], ['campus-building-2.jpg', 'A view of the Demo School campus']],
+                'academics' => [['textbooks.jpg', 'Students of Demo School holding books'], ['students-reading.jpg', 'Students of Demo School with their books']],
+                default => [['students-group.jpg', 'Students of Demo School in school uniform']],
             };
             foreach ($images as $index => [$filename, $alt]) {
                 GalleryImage::query()->updateOrCreate(
@@ -178,19 +178,19 @@ class PublicContentSeeder extends Seeder
 
         $pages = [
             'about' => [
-                'title' => 'About Abu Science College', 'eyebrow' => 'About Us',
-                'excerpt' => 'A secondary school in Ugbe Akoko committed to academic excellence, scientific understanding, technology and responsible character.',
+                'title' => 'About Demo School', 'eyebrow' => 'About Us',
+                'excerpt' => 'A secondary school in your community committed to academic excellence, scientific understanding, technology and responsible character.',
                 'content_blocks' => [
-                    ['type' => 'paragraph', 'text' => 'Abu Science College is a secondary educational institution located in Ugbe Akoko, Ondo State, Nigeria. The school is committed to providing quality education, promoting academic excellence, developing scientific knowledge and encouraging technological advancement.'],
+                    ['type' => 'paragraph', 'text' => 'Demo School is a secondary educational institution located in Your Town, Your State, Nigeria. The school is committed to providing quality education, promoting academic excellence, developing scientific knowledge and encouraging technological advancement.'],
                     ['type' => 'paragraph', 'text' => 'Our goal is to nurture intelligent, disciplined, confident and responsible students who are prepared to succeed in their academic pursuits and contribute positively to society. Education goes beyond classroom learning: we encourage curiosity, creativity, critical thinking, discipline and a strong reading culture.'],
                     ['type' => 'paragraph', 'text' => 'Our motto, “Readers Are Leaders”, reflects our belief that knowledge is the foundation of leadership and success.'],
                 ],
             ],
             'history' => [
                 'title' => 'Our History', 'eyebrow' => 'Our Story',
-                'excerpt' => 'Abu Science College is located in Ugbe Akoko, Ondo State. Further history details will be added when confirmed by the school.',
+                'excerpt' => 'Demo School is located in Your Town, Your State. Further history details will be added when confirmed by the school.',
                 'content_blocks' => [
-                    ['type' => 'paragraph', 'text' => 'Abu Science College is a secondary school in Ugbe Akoko, Ondo State, Nigeria. The school’s establishment history and other historical details have not yet been supplied. This page will be updated with verified information from the school administration.'],
+                    ['type' => 'paragraph', 'text' => 'Demo School is a secondary school in Your Town, Your State, Nigeria. The school’s establishment history and other historical details have not yet been supplied. This page will be updated with verified information from the school administration.'],
                 ],
             ],
             'mission-vision' => [
@@ -207,7 +207,7 @@ class PublicContentSeeder extends Seeder
             ],
             'jamb-achievers' => [
                 'title' => 'JAMB Achievers', 'eyebrow' => 'Celebrating Achievement',
-                'excerpt' => 'Students previously recognised for their JAMB performance, as supplied by Abu Science College.',
+                'excerpt' => 'Students previously recognised for their JAMB performance, as supplied by Demo School.',
                 'content_blocks' => [
                     ['type' => 'paragraph', 'text' => 'The following students were previously recognised for their JAMB performance.'],
                     ['type' => 'list', 'items' => ['Azeez Yusuf Olabanji — 250', 'Akande Oluwadunmininu Opeyemi — 197', 'Adediran Adegoriola Daniel — 188', 'Ani Victoria Chidinma — 189']],

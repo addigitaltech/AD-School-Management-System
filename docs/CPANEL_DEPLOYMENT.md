@@ -29,7 +29,7 @@ On a computer with PHP 8.3+, Composer 2, Node.js 20+ and `zip`:
 bash deploy/build-cpanel-release.sh
 ```
 
-The script runs a production Composer install, builds Vite assets, checks the release contents and creates a file named like `emmaculate-cpanel-release-20261103-1200.zip`.
+The script runs a production Composer install, builds Vite assets, checks the release contents and creates a file named like `school-cpanel-release-20261103-1200.zip`.
 
 ### Option B: GitHub Actions
 
@@ -48,23 +48,23 @@ In **cPanel > MySQL Databases**:
 ## 4. Upload the application
 
 1. Upload the release ZIP to `/home/USERNAME/`, not directly into `public_html`.
-2. Extract it into `/home/USERNAME/emmaculate`.
-3. Confirm that `/home/USERNAME/emmaculate/artisan` exists and that `/home/USERNAME/emmaculate/public/index.php` exists.
+2. Extract it into `/home/USERNAME/school`.
+3. Confirm that `/home/USERNAME/school/artisan` exists and that `/home/USERNAME/school/public/index.php` exists.
 4. Keep `storage/app` and the `.env` file outside the public document root. By default public uploads remain on the local `public` disk, while student portraits use a private local disk under `storage/app/private/student-photos`; include all of `storage/app` in backups. Cloudflare R2 is optional on cPanel: leave `PUBLIC_FILESYSTEM_DRIVER=local` and `STUDENT_PHOTOS_DRIVER=local` unless the host is explicitly configured to use the variables in [`CLOUDFLARE_R2_STORAGE.md`](CLOUDFLARE_R2_STORAGE.md).
 5. Set the domain's document root to:
 
 ```text
-/home/USERNAME/emmaculate/public
+/home/USERNAME/school/public
 ```
 
-If the host cannot change the document root, use a `public_html` workaround only with the host's approval: copy the contents of `public/` into `public_html/` and change both paths in `public_html/index.php` to the absolute `/home/USERNAME/emmaculate/vendor/autoload.php` and `/home/USERNAME/emmaculate/bootstrap/app.php` paths. Never copy the entire application into a public directory.
+If the host cannot change the document root, use a `public_html` workaround only with the host's approval: copy the contents of `public/` into `public_html/` and change both paths in `public_html/index.php` to the absolute `/home/USERNAME/school/vendor/autoload.php` and `/home/USERNAME/school/bootstrap/app.php` paths. Never copy the entire application into a public directory.
 
 ## 5. Create the production `.env`
 
 From the application directory:
 
 ```bash
-cd /home/USERNAME/emmaculate
+cd /home/USERNAME/school
 cp .env.cpanel.example .env
 ```
 
@@ -122,7 +122,7 @@ Do not commit or send the completed `.env` file. After the first setup, remove a
 Run the following from cPanel Terminal/SSH. Use the host's PHP 8.3 binary if `php` points to an older version.
 
 ```bash
-cd /home/USERNAME/emmaculate
+cd /home/USERNAME/school
 php -v
 chmod -R 775 storage bootstrap/cache
 php artisan key:generate --force
@@ -153,7 +153,7 @@ php artisan optimize
 Use a one-time cPanel cron job scheduled a few minutes in the future. Put the real values in `.env` first, then run:
 
 ```text
-/usr/local/bin/php /home/USERNAME/emmaculate/artisan migrate --force && /usr/local/bin/php /home/USERNAME/emmaculate/artisan school:init && /usr/local/bin/php /home/USERNAME/emmaculate/artisan storage:link && /usr/local/bin/php /home/USERNAME/emmaculate/artisan optimize
+/usr/local/bin/php /home/USERNAME/school/artisan migrate --force && /usr/local/bin/php /home/USERNAME/school/artisan school:init && /usr/local/bin/php /home/USERNAME/school/artisan storage:link && /usr/local/bin/php /home/USERNAME/school/artisan optimize
 ```
 
 Delete the one-time cron job after it succeeds. Never put the database password or Super Admin password in a cron command or a URL.
@@ -163,7 +163,7 @@ Delete the one-time cron job after it succeeds. Never put the database password 
 Create this recurring cPanel cron job to run every minute:
 
 ```text
-/usr/local/bin/php /home/USERNAME/emmaculate/artisan schedule:run >> /dev/null 2>&1
+/usr/local/bin/php /home/USERNAME/school/artisan schedule:run >> /dev/null 2>&1
 ```
 
 The scheduler:
@@ -224,7 +224,7 @@ Set the same Flutterwave webhook secret/hash value in the provider dashboard and
 After editing the production `.env`, reload Laravel's configuration before testing:
 
 ```bash
-cd /home/USERNAME/emmaculate
+cd /home/USERNAME/school
 php artisan optimize:clear
 php artisan config:cache
 ```
@@ -300,7 +300,7 @@ Perform these checks before announcing the site:
 
 Before updating:
 
-1. Back up the database and `/home/USERNAME/emmaculate/storage/app`.
+1. Back up the database and `/home/USERNAME/school/storage/app`.
 2. Put the site in maintenance mode only if the migration requires it.
 3. Upload the new release beside the old release or into a temporary directory.
 4. Keep the existing `.env` and `storage/app`.
@@ -308,7 +308,7 @@ Before updating:
 6. Run:
 
 ```bash
-cd /home/USERNAME/emmaculate
+cd /home/USERNAME/school
 php artisan migrate --force
 php artisan school:init
 php artisan optimize:clear

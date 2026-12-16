@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "abu-science-college/school-platform",
+    "name": "addigitaltech/school-management-system",
     "type": "project",
-    "description": "Abu Science College website, CMS, results portal and school management platform.",
+    "description": "AD School Management System: website, CMS, results portal and school management platform (one school per installation).",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

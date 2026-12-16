@@ -15,7 +15,7 @@ class BackupArchiveMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Abu Science College backup — '.$this->termLabel);
+        return new Envelope(subject: config('app.name').' backup — '.$this->termLabel);
     }
 
     public function content(): Content
@@ -26,8 +26,8 @@ class BackupArchiveMail extends Mailable
     public function attachments(): array
     {
         return [
-            Attachment::fromPath($this->resultsPath)->as('abu-science-college-results-backup.zip')->withMime('application/zip'),
-            Attachment::fromPath($this->peoplePath)->as('abu-science-college-people-backup.zip')->withMime('application/zip'),
+            Attachment::fromPath($this->resultsPath)->as('school-results-backup.zip')->withMime('application/zip'),
+            Attachment::fromPath($this->peoplePath)->as('school-people-backup.zip')->withMime('application/zip'),
         ];
     }
 }

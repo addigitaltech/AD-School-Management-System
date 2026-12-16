@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
  * Imports students from a CSV file so a school can move an existing register in one go.
  * Required columns: first_name, last_name. Optional: other_names, gender, date_of_birth (YYYY-MM-DD or DD/MM/YYYY),
  * class, arm, status, student_id.
- * New students get their Student ID (e.g. EAC/2627/0001) automatically, so leave student_id blank for them.
+ * New students get their Student ID (e.g. SCH/2627/0001) automatically, so leave student_id blank for them.
  * To update an existing student, put that student's existing Student ID in student_id. Nothing is ever deleted.
  */
 final class StudentCsvImporter

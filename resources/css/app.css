@@ -6,7 +6,7 @@
 @source '../**/*.js';
 
 /*
- * Abu Science College design system.
+ * School design system.
  * Fonts are loaded with <link> tags in the layout (faster than @import on slow networks).
  * Colour tokens below can be overridden from Admin > School settings > theme tokens
  * (the layout prints a validated :root override after this stylesheet).

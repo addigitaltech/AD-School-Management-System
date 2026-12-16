@@ -107,7 +107,7 @@ class TurnstileTest extends TestCase
         $this->turnOn();
         Http::fake();
 
-        $this->post(route('student.login'), ['student_id' => 'EAC/2627/0001', 'surname' => 'OKORO'])->assertSessionHasErrors('cf-turnstile-response');
+        $this->post(route('student.login'), ['student_id' => 'SCH/2627/0001', 'surname' => 'OKORO'])->assertSessionHasErrors('cf-turnstile-response');
         $this->post(route('password.email'), ['email' => 'staff@example.test'])->assertSessionHasErrors('cf-turnstile-response');
     }
 

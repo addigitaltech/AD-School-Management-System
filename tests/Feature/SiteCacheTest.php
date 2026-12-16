@@ -23,7 +23,7 @@ class SiteCacheTest extends TestCase
     #[Test]
     public function an_admin_edit_shows_up_immediately_even_though_pages_are_cached(): void
     {
-        $this->get('/')->assertOk()->assertSee('READERS ARE LEADERS');
+        $this->get('/')->assertOk()->assertSee('Excellence in Education');
 
         $settings = SchoolSettings::query()->orderBy('id')->first();
         $settings->forceFill(['motto' => 'A brand new motto'])->save();

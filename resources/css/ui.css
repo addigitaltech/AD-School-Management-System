@@ -1,5 +1,5 @@
 /*
- * Abu Science College — UI layer (loaded after app.css).
+ * School UI layer (loaded after app.css).
  *
  * Refines the existing design system without renaming any class the Blade views already use:
  *   1. tokens + accessibility fixes (focus ring, text contrast)

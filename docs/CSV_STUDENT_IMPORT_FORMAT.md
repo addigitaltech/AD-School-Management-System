@@ -12,7 +12,7 @@ student_id,first_name,last_name,other_names,gender,date_of_birth,class,arm,statu
 
 | Column | Required? | Example | Rules |
 |---|---:|---|---|
-| `student_id` | No for new students | `EAC/2627/0001` | Leave blank for a new student so the system generates the Student ID. Supply an existing ID to update that student. `student_number` is also accepted as an older header alias. |
+| `student_id` | No for new students | `SCH/2627/0001` | Leave blank for a new student so the system generates the Student ID. Supply an existing ID to update that student. `student_number` is also accepted as an older header alias. |
 | `first_name` | Yes | `Ada` | Student's first name. |
 | `last_name` | Yes | `Okoro` | Student's surname/family name. |
 | `other_names` | No | `Grace` | Middle or additional names. |

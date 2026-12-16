@@ -16,13 +16,13 @@ npm run build
 test -f public/build/manifest.json || { echo "Missing Vite production manifest" >&2; exit 1; }
 test -f vendor/autoload.php || { echo "Missing Composer autoloader" >&2; exit 1; }
 
-OUT="emmaculate-cpanel-release-$(date +%Y%m%d-%H%M).zip"
+OUT="school-cpanel-release-$(date +%Y%m%d-%H%M).zip"
 rm -f "$OUT"
 zip -qr "$OUT" . \
   -x ".git/*" "node_modules/*" "tests/*" ".env" \
      "storage/logs/*" "storage/framework/cache/*" \
      "storage/framework/sessions/*" "storage/framework/views/*" "release-*.zip" ".github/*" \
-     "emmaculate-cpanel-release-*.zip" ".phpunit.result.cache" "phpunit.xml" ".github/*" \
+     "school-cpanel-release-*.zip" ".phpunit.result.cache" "phpunit.xml" ".github/*" \
      "docker/*" "Dockerfile" ".dockerignore"
 
 # Keep Laravel's writable directory placeholders; the wildcard exclusions above

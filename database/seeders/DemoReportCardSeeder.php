@@ -22,7 +22,7 @@ class DemoReportCardSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $settings = SchoolSettings::current();
-            $settings->forceFill(['student_id_prefix' => 'ASC'])->save();
+            $settings->forceFill(['student_id_prefix' => 'SCH'])->save();
 
             $session = AcademicSession::query()->firstOrCreate(
                 ['name' => '2026/2027'],
@@ -42,7 +42,7 @@ class DemoReportCardSeeder extends Seeder
             );
 
             $student = Student::withTrashed()->updateOrCreate(
-                ['student_number' => 'ASC-DEMO-2627-001'],
+                ['student_number' => 'SCH-DEMO-2627-001'],
                 [
                     'first_name' => 'Demo',
                     'last_name' => 'Student',

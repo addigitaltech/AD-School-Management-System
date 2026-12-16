@@ -26,7 +26,7 @@ class SchoolSettingsResource extends AuthorizedResource
             Forms\Components\TextInput::make('short_name')->required()->maxLength(80),
             Forms\Components\TextInput::make('student_id_prefix')->label('Student ID prefix')->required()->maxLength(12)->alphaNum()
                 ->dehydrateStateUsing(fn ($state) => strtoupper((string) $state))
-                ->helperText('Starts every new Student ID, e.g. EAC gives EAC/2627/0001 (2627 is the session 2026/2027, 0001 the student\'s running number). Changing it only affects students added afterwards.'),
+                ->helperText('Starts every new Student ID, e.g. SCH gives SCH/2627/0001 (2627 is the session 2026/2027, 0001 the student\'s running number). Changing it only affects students added afterwards.'),
             Forms\Components\TextInput::make('motto')->maxLength(180),
             Forms\Components\Textarea::make('description')->rows(4)->maxLength(1200)->columnSpanFull(),
             Forms\Components\FileUpload::make('logo_path')->disk('public')->directory('branding')->image()->maxSize(2048),

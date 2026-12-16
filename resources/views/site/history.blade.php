@@ -44,7 +44,7 @@
         @endforelse
 
         <div class="band band--maroon">
-            <div class="band__lead"><span class="band__icon"><x-site-icon name="cap" /></span><div><h2 class="band__title">{{ \App\Domain\Website\Support\SiteSections::title('cta.admissions', 'Learn more about Abu Science College.') }}</h2><p class="band__text">{{ \App\Domain\Website\Support\SiteSections::description('cta.admissions', 'Contact the school for confirmed history and admissions information.') }}</p></div></div>
+            <div class="band__lead"><span class="band__icon"><x-site-icon name="cap" /></span><div><h2 class="band__title">{{ \App\Domain\Website\Support\SiteSections::title('cta.admissions', 'Learn more about our school.') }}</h2><p class="band__text">{{ \App\Domain\Website\Support\SiteSections::description('cta.admissions', 'Contact the school for confirmed history and admissions information.') }}</p></div></div>
             <a class="btn btn--gold" href="{{ route('admissions') }}">Apply now <x-site-icon name="arrow" /></a>
         </div>
     </div>

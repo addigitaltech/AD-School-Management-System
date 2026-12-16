@@ -1,4 +1,4 @@
-# Emmaculate Academy — Super Admin setup and operations guide
+# the school — Super Admin setup and operations guide
 
 This guide is for the school owner, principal, bursar, administrator and other staff who will operate the production website. It covers the order that settings should be completed, every major function, student CSV import, users and permissions, results, graduation, fees, payments, communications, security and backups.
 
@@ -253,7 +253,7 @@ Use **Settings > Security check** and correct every warning:
 Create this cPanel cron job every minute:
 
 ```text
-/usr/local/bin/php /home/USERNAME/emmaculate/artisan schedule:run >> /dev/null 2>&1
+/usr/local/bin/php /home/USERNAME/school/artisan schedule:run >> /dev/null 2>&1
 ```
 
 The scheduler sends new-post/event notifications every five minutes and drains queued email jobs every minute. If the host does not support the PHP path above, use the absolute PHP binary shown by the host.

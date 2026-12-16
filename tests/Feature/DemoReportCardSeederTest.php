@@ -23,7 +23,7 @@ class DemoReportCardSeederTest extends TestCase
         $this->seed();
 
         $student = Student::query()->create([
-            'student_number' => 'ASC-DEMO-2627-001',
+            'student_number' => 'SCH-DEMO-2627-001',
             'first_name' => 'Old',
             'last_name' => 'Demo',
             'status' => 'inactive',
@@ -36,7 +36,7 @@ class DemoReportCardSeederTest extends TestCase
         $this->assertFalse($restored->trashed());
         $this->assertSame('Demo', $restored->first_name);
         $this->assertSame('Student', $restored->last_name);
-        $this->assertSame(1, Student::withTrashed()->where('student_number', 'ASC-DEMO-2627-001')->count());
+        $this->assertSame(1, Student::withTrashed()->where('student_number', 'SCH-DEMO-2627-001')->count());
     }
 
     #[Test]
@@ -44,7 +44,7 @@ class DemoReportCardSeederTest extends TestCase
     {
         $this->seed(DemoReportCardSeeder::class);
 
-        $student = Student::query()->where('student_number', 'ASC-DEMO-2627-001')->firstOrFail();
+        $student = Student::query()->where('student_number', 'SCH-DEMO-2627-001')->firstOrFail();
         $session = AcademicSession::query()->where('name', '2026/2027')->firstOrFail();
         $firstTerm = AcademicTerm::query()
             ->where('academic_session_id', $session->id)

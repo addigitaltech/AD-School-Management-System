@@ -88,7 +88,7 @@ class ListStudents extends ListRecords
             Actions\Action::make('assignStudentIds')->label('Assign Student IDs to older records')->icon('heroicon-o-identification')->color('warning')
                 ->requiresConfirmation()
                 ->modalHeading('Give older students a Student ID')
-                ->modalDescription(fn () => \App\Domain\Identity\StudentIdGenerator::legacyCount().' student(s) still have an older number. They will each get a new Student ID in the school format (for example EAC/2627/0001), oldest records first. Anything printed with the old number, such as earlier PIN slips, must be reprinted.')
+                ->modalDescription(fn () => \App\Domain\Identity\StudentIdGenerator::legacyCount().' student(s) still have an older number. They will each get a new Student ID in the school format (for example SCH/2627/0001), oldest records first. Anything printed with the old number, such as earlier PIN slips, must be reprinted.')
                 ->visible(fn () => StudentResource::canCreate() && \App\Domain\Identity\StudentIdGenerator::legacyCount() > 0)
                 ->action(function (): void {
                     $count = \App\Domain\Identity\StudentIdGenerator::convertLegacy();

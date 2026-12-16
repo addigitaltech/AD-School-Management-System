@@ -60,7 +60,7 @@ class SearchAndSchoolProfileTest extends TestCase
             ->fillForm(['student_id_prefix' => 'eacx'])
             ->call('save');
 
-        $this->assertSame('EACX', SchoolSettings::current()->fresh()->student_id_prefix);
+        $this->assertSame('SCHX', SchoolSettings::current()->fresh()->student_id_prefix);
     }
 
     #[Test]
@@ -68,8 +68,8 @@ class SearchAndSchoolProfileTest extends TestCase
     {
         $account = User::factory()->create(['name' => 'Ada Portal']);
         $account->assignRole('Student');
-        Student::query()->create(['user_id' => $account->id, 'student_number' => 'EAC-SEARCH-1', 'first_name' => 'Ada', 'last_name' => 'Visible', 'status' => 'active']);
-        Student::query()->create(['student_number' => 'EAC-SEARCH-2', 'first_name' => 'Bola', 'last_name' => 'Private', 'status' => 'active']);
+        Student::query()->create(['user_id' => $account->id, 'student_number' => 'SCH-SEARCH-1', 'first_name' => 'Ada', 'last_name' => 'Visible', 'status' => 'active']);
+        Student::query()->create(['student_number' => 'SCH-SEARCH-2', 'first_name' => 'Bola', 'last_name' => 'Private', 'status' => 'active']);
 
         $this->actingAs($account)->get('/portal/search?q=visible')
             ->assertOk()

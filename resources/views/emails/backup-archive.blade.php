@@ -1,5 +1,5 @@
 <p>Hello,</p>
-<p>This is the automatic Abu Science College data backup for <strong>{{ $termLabel }}</strong>.</p>
+<p>This is the automatic {{ config('app.name') }} data backup for <strong>{{ $termLabel }}</strong>.</p>
 <ul>
     <li><strong>Results backup:</strong> result records for recovery or migration.</li>
     <li><strong>People backup:</strong> login identifiers, roles and biodata.</li>

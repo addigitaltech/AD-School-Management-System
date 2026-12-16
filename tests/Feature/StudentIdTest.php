@@ -16,7 +16,7 @@ use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-/** Student IDs (EAC/2627/0001) are created automatically, never repeat, and the student form needs the full profile. */
+/** Student IDs (SCH/2627/0001) are created automatically, never repeat, and the student form needs the full profile. */
 class StudentIdTest extends TestCase
 {
     use RefreshDatabase;
@@ -39,8 +39,8 @@ class StudentIdTest extends TestCase
         $first = Student::query()->create(['first_name' => 'Ada', 'last_name' => 'Okoro', 'status' => 'active']);
         $second = Student::query()->create(['first_name' => 'Bola', 'last_name' => 'Ajayi', 'status' => 'active']);
 
-        $this->assertSame('EAC/2627/0001', $first->student_number);
-        $this->assertSame('EAC/2627/0002', $second->student_number);
+        $this->assertSame('SCH/2627/0001', $first->student_number);
+        $this->assertSame('SCH/2627/0002', $second->student_number);
     }
 
     #[Test]
@@ -62,17 +62,17 @@ class StudentIdTest extends TestCase
 
         $student = Student::query()->create(['first_name' => 'Bola', 'last_name' => 'Ajayi', 'status' => 'active']);
 
-        $this->assertSame('EAC/2728/0001', $student->student_number);
+        $this->assertSame('SCH/2728/0001', $student->student_number);
     }
 
     #[Test]
     public function a_student_id_is_never_handed_out_twice_even_if_one_already_exists(): void
     {
-        Student::query()->create(['student_number' => 'EAC/2627/0001', 'first_name' => 'Old', 'last_name' => 'Record', 'status' => 'active']);
+        Student::query()->create(['student_number' => 'SCH/2627/0001', 'first_name' => 'Old', 'last_name' => 'Record', 'status' => 'active']);
 
         $student = Student::query()->create(['first_name' => 'New', 'last_name' => 'Record', 'status' => 'active']);
 
-        $this->assertSame('EAC/2627/0002', $student->student_number);
+        $this->assertSame('SCH/2627/0002', $student->student_number);
         $this->assertSame(2, Student::query()->distinct()->count('student_number'));
     }
 
@@ -116,7 +116,7 @@ class StudentIdTest extends TestCase
             ->assertHasNoFormErrors();
 
         $student = Student::query()->firstOrFail();
-        $this->assertSame('EAC/2627/0001', $student->student_number);
+        $this->assertSame('SCH/2627/0001', $student->student_number);
         $this->assertSame(0, $student->parents()->count());
     }
 

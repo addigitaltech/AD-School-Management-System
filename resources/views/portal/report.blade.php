@@ -100,7 +100,7 @@ table { border-collapse: collapse; width: 100%; }
     @if($includeUnpublished && $hasPending)<div class="banner">Staff preview: this report includes results that are still <strong>pending</strong>. Students and parents only ever see published results.</div>@endif
 @endif
 <div class="sheet">
-    @if($student->student_number === 'ASC-DEMO-2627-001')<p style="margin:0 0 8px;padding:7px;text-align:center;border:1px solid #d6a631;background:#fff7df;color:#5c4300;font-weight:bold">DEMO SAMPLE ONLY — fictional student; illustrative subject marks and ratings. Not an official school record.</p>@endif
+    @if(in_array($student->student_number, ['SCH-DEMO-2627-001', 'ASC-DEMO-2627-001'], true))<p style="margin:0 0 8px;padding:7px;text-align:center;border:1px solid #d6a631;background:#fff7df;color:#5c4300;font-weight:bold">DEMO SAMPLE ONLY — fictional student; illustrative subject marks and ratings. Not an official school record.</p>@endif
     <table class="head"><tr>
         <td style="width:92px">@if($logoSrc)<img src="{{ $logoSrc }}" alt="" style="height:74px;width:auto">@endif</td>
         <td class="school"><h1>{{ $settings->school_name }}</h1>@if($settings->motto)<p class="motto">{{ $settings->motto }}</p>@endif<p class="meta"><strong>Address:</strong> {{ $settings->address }}</p>@if($settings->phone_primary)<p class="meta"><strong>Phone Number:</strong> {{ $settings->phone_primary }}</p>@endif @if($settings->email)<p class="meta"><strong>Email Address:</strong> {{ $settings->email }}</p>@endif</td>
