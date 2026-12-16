@@ -20,7 +20,7 @@
             </div>
             <p style="margin-top:1.5rem"><a class="btn btn--maroon" href="{{ route('history') }}">Learn more about us <x-site-icon name="arrow" /></a></p>
         </div>
-        <div class="photo-frame" style="aspect-ratio:3/2"><img src="{{ $aboutImage }}" alt="Students of {{ $settings->school_name }} holding their textbooks" loading="lazy" decoding="async"></div>
+        <div class="photo-frame" style="aspect-ratio:3/2"><img src="{{ $aboutImage }}" alt="Students studying in a classroom; illustrative stock photo, not a photograph of this school" loading="lazy" decoding="async"></div>
     </div>
 </section>
 

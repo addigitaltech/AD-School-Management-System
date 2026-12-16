@@ -6,7 +6,7 @@
 @section('title', 'Gallery | '.$settings->short_name)
 @section('description', $seoDescription ?? $settings->description)
 @section('content')
-<x-page-hero title="Gallery" lead="Moments that reflect learning, growth, excellence and school spirit." :image="$heroImage" :crumbs="[['Home', route('home')], ['Gallery', null]]" />
+<x-page-hero title="Gallery" lead="Illustrative stock photos of learning, collaboration and school life. These pictures are not photographs of this school's students or campus." :image="$heroImage" :crumbs="[['Home', route('home')], ['Gallery', null]]" />
 
 <section class="section" data-gallery>
     <div class="site-container">
@@ -46,7 +46,7 @@
 <section class="section--tight">
     <div class="site-container">
         <div class="memories">
-            <div class="memories__lead"><span class="band__icon"><x-site-icon name="camera" /></span><div><h2>Memories That Inspire</h2><p>These moments capture the vibrant life and unforgettable experiences at {{ $settings->school_name }}.</p></div></div>
+            <div class="memories__lead"><span class="band__icon"><x-site-icon name="camera" /></span><div><h2>Memories That Inspire</h2><p>Illustrative stock photos show learning scenes; they are not photographs of this school's students or events.</p></div></div>
             <div class="memories__strip">@foreach($strip as $photo)<a href="{{ $photo['url'] }}" target="_blank" rel="noopener" style="flex:1 1 0;min-width:0;aspect-ratio:4/3;border-radius:6px;overflow:hidden;display:block"><img src="{{ $photo['url'] }}" alt="{{ $photo['alt'] }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></a>@endforeach</div>
         </div>
     </div>

@@ -23,11 +23,14 @@ class PublicContentSeeder extends Seeder
     {
         $imageMeta = [
             'logo.jpg' => ['Official Demo School crest', 'Demo School crest'],
-            'school-gate.jpg' => ['Demo School campus building', 'Campus building'],
-            'campus-building-2.jpg' => ['Demo School campus building', 'School campus'],
-            'students-group.jpg' => ['Students of Demo School in school uniform', 'Students'],
-            'students-reading.jpg' => ['Demo School students with their books', 'Students and books'],
-            'textbooks.jpg' => ['Demo School students with their books', 'Students and books'],
+            'school-gate.jpg' => ['Teacher guiding students in a classroom (illustrative stock photo)', 'Illustrative stock photo: teacher guiding a classroom'],
+            'campus-building-2.jpg' => ['Students collaborating at classroom desks (illustrative stock photo)', 'Illustrative stock photo: classroom collaboration'],
+            'students-group.jpg' => ['Students learning with a microscope (illustrative stock photo)', 'Illustrative stock photo: science learning'],
+            'students-reading.jpg' => ['Students studying together in a library (illustrative stock photo)', 'Illustrative stock photo: library study'],
+            'textbooks.jpg' => ['Students studying in a classroom (illustrative stock photo)', 'Illustrative stock photo: classroom study'],
+            'classroom-discussion.jpg' => ['Students discussing coursework in a classroom (illustrative stock photo)', 'Illustrative stock photo: classroom discussion'],
+            'library-research.jpg' => ['Teacher supporting students with research (illustrative stock photo)', 'Illustrative stock photo: guided research'],
+            'teacher-library.jpg' => ['Teacher supporting students in a library (illustrative stock photo)', 'Illustrative stock photo: library support'],
         ];
         $media = [];
         foreach ($imageMeta as $filename => [$alt, $caption]) {
@@ -78,9 +81,9 @@ class PublicContentSeeder extends Seeder
         ]);
 
         $slides = [
-            ['eyebrow' => 'DEMO SCHOOL · YOUR TOWN', 'heading' => 'Excellence in Education', 'body' => 'Building future leaders through knowledge, science and technology. A secondary school community committed to academic excellence, curiosity and responsible character.', 'image' => 'school-gate.jpg', 'alt' => 'Demo School campus building', 'cta_label' => 'Discover Our School', 'cta_url' => '/about', 'secondary_cta_label' => 'Admissions', 'secondary_cta_url' => '/admissions'],
-            ['eyebrow' => 'JUNIOR & SENIOR SECONDARY', 'heading' => 'Learn with curiosity. Lead with knowledge.', 'body' => 'Our academic programme serves JSS1–JSS3 and SS1–SS3, with a focus on strong learning foundations and preparation for further study.', 'image' => 'students-group.jpg', 'alt' => 'Demo School students in school uniform', 'cta_label' => 'Explore Academics', 'cta_url' => '/academics'],
-            ['eyebrow' => 'EARLY JAMB FAMILIARISATION', 'heading' => 'SS1 today. JAMB ready already!', 'body' => 'Early exposure to the JAMB examination environment helps students build confidence and become familiar with computer-based testing.', 'image' => 'textbooks.jpg', 'alt' => 'Demo School students holding books', 'cta_label' => 'Meet Our JAMB Achievers', 'cta_url' => '/jamb-achievers'],
+            ['eyebrow' => 'DEMO SCHOOL · YOUR TOWN', 'heading' => 'Excellence in Education', 'body' => 'Building future leaders through knowledge, science and technology. A secondary school community committed to academic excellence, curiosity and responsible character.', 'image' => 'school-gate.jpg', 'alt' => 'Teacher guiding students in a classroom; illustrative stock photo, not a photograph of this school', 'cta_label' => 'Discover Our School', 'cta_url' => '/about', 'secondary_cta_label' => 'Admissions', 'secondary_cta_url' => '/admissions'],
+            ['eyebrow' => 'JUNIOR & SENIOR SECONDARY', 'heading' => 'Learn with curiosity. Lead with knowledge.', 'body' => 'Our academic programme serves JSS1–JSS3 and SS1–SS3, with a focus on strong learning foundations and preparation for further study.', 'image' => 'students-group.jpg', 'alt' => 'Students learning with a microscope; illustrative stock photo, not a photograph of this school', 'cta_label' => 'Explore Academics', 'cta_url' => '/academics'],
+            ['eyebrow' => 'EARLY JAMB FAMILIARISATION', 'heading' => 'SS1 today. JAMB ready already!', 'body' => 'Early exposure to the JAMB examination environment helps students build confidence and become familiar with computer-based testing.', 'image' => 'textbooks.jpg', 'alt' => 'Students studying in a classroom; illustrative stock photo, not a photograph of this school', 'cta_label' => 'Meet Our JAMB Achievers', 'cta_url' => '/jamb-achievers'],
         ];
         foreach ($slides as $index => $slide) {
             HeroSlide::query()->updateOrCreate(['heading' => $slide['heading']], [
@@ -115,13 +118,13 @@ class PublicContentSeeder extends Seeder
             'cta_url' => '/contact',
         ]);
 
-        $albums = ['campus' => 'Campus', 'academics' => 'Learning', 'school-life' => 'School Life'];
+        $albums = ['campus' => 'Learning Spaces (Illustrative)', 'academics' => 'Academic Life (Illustrative)', 'school-life' => 'Learning Together (Illustrative)'];
         foreach ($albums as $slug => $title) {
             $album = GalleryAlbum::query()->updateOrCreate(['slug' => $slug], ['title' => $title, 'status' => 'published']);
             $images = match ($slug) {
-                'campus' => [['school-gate.jpg', 'Demo School campus building'], ['campus-building-2.jpg', 'A view of the Demo School campus']],
-                'academics' => [['textbooks.jpg', 'Students of Demo School holding books'], ['students-reading.jpg', 'Students of Demo School with their books']],
-                default => [['students-group.jpg', 'Students of Demo School in school uniform']],
+                'campus' => [['school-gate.jpg', 'Illustrative stock photo: a teacher guiding a classroom; not a photograph of this school'], ['campus-building-2.jpg', 'Illustrative stock photo: students collaborating in a classroom; not a photograph of this school']],
+                'academics' => [['students-group.jpg', 'Illustrative stock photo: students learning with a microscope'], ['textbooks.jpg', 'Illustrative stock photo: students studying in a classroom'], ['classroom-discussion.jpg', 'Illustrative stock photo: classroom discussion'], ['library-research.jpg', 'Illustrative stock photo: guided research']],
+                default => [['students-reading.jpg', 'Illustrative stock photo: students studying together in a library'], ['teacher-library.jpg', 'Illustrative stock photo: teacher supporting students in a library']],
             };
             foreach ($images as $index => [$filename, $alt]) {
                 GalleryImage::query()->updateOrCreate(

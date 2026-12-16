@@ -36,7 +36,7 @@
             </div>
         @empty
             <div class="hero__slide is-active" data-hero-slide>
-                <div class="hero__media"><img src="{{ \App\Support\MediaUrl::for('migrated-images/textbooks.jpg') }}" alt="" fetchpriority="high"></div>
+                <div class="hero__media"><img src="{{ \App\Support\MediaUrl::for('migrated-images/textbooks.jpg') }}" alt="Students studying in a classroom; illustrative stock photo" fetchpriority="high"></div>
                 <div class="site-container"><div class="hero__body">
                     <h1 class="hero__title">{{ $settings->school_name }}</h1>
                     @if($settings->motto)<p class="hero__lead">{{ $settings->motto }}</p>@endif
@@ -100,7 +100,7 @@
             </div>
             <p style="margin-top:1.5rem"><a class="btn btn--navy" href="{{ route('about') }}">Read more about us <x-site-icon name="arrow" /></a></p>
         </div>
-        <div class="photo-frame" style="aspect-ratio:3/2"><img src="{{ $aboutImage }}" alt="Students of {{ $settings->school_name }} reading in front of the school building" loading="lazy" decoding="async"></div>
+        <div class="photo-frame" style="aspect-ratio:3/2"><img src="{{ $aboutImage }}" alt="Students studying together in a library; illustrative stock photo, not a photograph of this school" loading="lazy" decoding="async"></div>
     </div>
 </section>
 
