@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('My School')
+            ->assertSee('Demo School')
             ->assertSee('Excellence in Education')
             ->assertSee('Building future leaders through knowledge, science and technology.');
     }
