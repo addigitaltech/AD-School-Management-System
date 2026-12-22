@@ -12,6 +12,9 @@ class TopSubjectsWidget extends Widget
 
     protected static ?int $sort = 3;
 
+    // Render with the page (not in a second request) so the card is there immediately and in the first HTML.
+    protected static bool $isLazy = false;
+
     protected int|string|array $columnSpan = 1;
 
     public static function canView(): bool
