@@ -7,6 +7,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResultCheckController;
 use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\StudentAccessController;
+use App\Http\Controllers\RecordingSheetController;
 use App\Http\Controllers\StaffResultsController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SiteController;
@@ -84,6 +85,9 @@ Route::middleware(['auth', 'portal.enabled'])->group(function (): void {
         Route::post('/results/student/{student}', [StaffResultsController::class, 'saveStudentSheet'])->whereNumber('student')->name('results.student.save');
         Route::get('/results/subject/{assignment}', [StaffResultsController::class, 'subjectSheet'])->whereNumber('assignment')->name('results.subject');
         Route::post('/results/subject/{assignment}', [StaffResultsController::class, 'saveSubjectSheet'])->whereNumber('assignment')->name('results.subject.save');
+        Route::get('/results/subject/{assignment}/sheet.xlsx', [RecordingSheetController::class, 'xlsx'])->whereNumber('assignment')->name('results.subject.xlsx');
+        Route::get('/results/subject/{assignment}/sheet.pdf', [RecordingSheetController::class, 'pdf'])->whereNumber('assignment')->name('results.subject.pdf');
+        Route::post('/results/subject/{assignment}/upload', [RecordingSheetController::class, 'upload'])->whereNumber('assignment')->middleware('throttle:20,1')->name('results.subject.upload');
     });
     Route::get('/portal/receipts/{receipt}', [\App\Http\Controllers\ReceiptController::class, 'show'])->name('receipts.show');
     Route::get('/portal/finance/report', [\App\Http\Controllers\FinanceReportController::class, 'show'])->middleware('permission:manage payments')->name('finance.report');

@@ -9,6 +9,28 @@
 <div class="portal-body"><div class="site-container">
     @if(session('success'))<div role="status" class="alert alert--ok" style="margin-bottom:1rem">{{ session('success') }}</div>@endif
     @if(! $termOpen)<div class="alert alert--error" style="margin-bottom:1rem">This is not the current term, so scores can only be changed by a results administrator.</div>@endif
+    <div class="panel" style="margin-bottom:1rem">
+        <div class="panel__head"><h2>Recording sheets</h2><span class="muted" style="font-size:.85rem">Record scores offline, then upload them here.</span></div>
+        <div style="padding:1rem">
+            <p style="display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 .8rem">
+                <a class="btn btn--navy btn--sm" href="{{ route('staff.results.subject.xlsx', ['assignment' => $assignment->id, 'term' => $term->id]) }}">Download Excel sheet</a>
+                <a class="btn btn--outline btn--sm" href="{{ route('staff.results.subject.pdf', ['assignment' => $assignment->id, 'term' => $term->id]) }}">Download printable PDF</a>
+            </p>
+            @if(session('sheet_errors'))
+                <div role="alert" class="alert alert--error" style="margin-bottom:.8rem"><strong>The sheet could not be saved:</strong><ul style="margin:.4rem 0 0 1.1rem">@foreach(session('sheet_errors') as $message)<li>{{ $message }}</li>@endforeach</ul></div>
+            @endif
+            @error('sheet')<div role="alert" class="alert alert--error" style="margin-bottom:.8rem">{{ $message }}</div>@enderror
+            @if($termOpen)
+                <form method="post" action="{{ route('staff.results.subject.upload', $assignment) }}" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center">
+                    @csrf
+                    <input type="hidden" name="term_id" value="{{ $term->id }}">
+                    <label class="muted" style="font-size:.9rem">Completed Excel sheet (.xlsx) <input type="file" name="sheet" accept=".xlsx" required></label>
+                    <button type="submit" class="btn btn--maroon btn--sm">Upload and save scores</button>
+                </form>
+                <p class="muted" style="font-size:.82rem;margin:.6rem 0 0">The whole sheet is checked first. If any row has a problem, nothing is saved. Published results are never changed.</p>
+            @endif
+        </div>
+    </div>
     <form method="post" action="{{ route('staff.results.subject.save', $assignment) }}" data-sheet data-bands='@json($bandData)' data-fail-grade="{{ $failGrade }}">
         @csrf
         <input type="hidden" name="term_id" value="{{ $term->id }}">
